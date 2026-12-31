@@ -4,78 +4,104 @@
 [submodule "repos/Effect-TS/effect"]
 	path = repos/Effect-TS/effect
 	url = git@github.com:Effect-TS/effect.git
+	update = none
 [submodule "repos/TanStack/router"]
 	path = repos/TanStack/router
 	url = git@github.com:TanStack/router.git
+	update = none
 [submodule "repos/cloudflare/workers-sdk"]
 	path = repos/cloudflare/workers-sdk
 	url = git@github.com:cloudflare/workers-sdk.git
+	update = none
 [submodule "repos/cloudflare/agents"]
 	path = repos/cloudflare/agents
 	url = git@github.com:cloudflare/agents.git
+	update = none
 [submodule "repos/cloudflare/cloudflared"]
 	path = repos/cloudflare/cloudflared
 	url = git@github.com:cloudflare/cloudflared.git
+	update = none
 [submodule "repos/oxc-project/oxc"]
 	path = repos/oxc-project/oxc
 	url = git@github.com:oxc-project/oxc.git
+	update = none
 [submodule "repos/x402-foundation/x402"]
 	path = repos/x402-foundation/x402
 	url = git@github.com:x402-foundation/x402.git
+	update = none
 [submodule "repos/vitejs/vite"]
 	path = repos/vitejs/vite
 	url = git@github.com:vitejs/vite.git
+	update = none
 [submodule "repos/tempoxyz/accounts"]
 	path = repos/tempoxyz/accounts
 	url = git@github.com:tempoxyz/accounts.git
+	update = none
 [submodule "repos/wevm/viem"]
 	path = repos/wevm/viem
 	url = git@github.com:wevm/viem.git
+	update = none
 [submodule "repos/wevm/abitype"]
 	path = repos/wevm/abitype
 	url = git@github.com:wevm/abitype.git
+	update = none
 [submodule "repos/wevm/mppx"]
 	path = repos/wevm/mppx
 	url = git@github.com:wevm/mppx.git
+	update = none
 [submodule "repos/cloudflare/workerd"]
 	path = repos/cloudflare/workerd
 	url = git@github.com:cloudflare/workerd.git
+	update = none
 [submodule "repos/cloudflare/capnweb"]
 	path = repos/cloudflare/capnweb
 	url = git@github.com:cloudflare/capnweb.git
+	update = none
 [submodule "repos/cloudflare/partykit"]
 	path = repos/cloudflare/partykit
 	url = git@github.com:cloudflare/partykit.git
+	update = none
 [submodule "repos/wevm/ox"]
 	path = repos/wevm/ox
 	url = git@github.com:wevm/ox.git
+	update = none
 [submodule "repos/ChainAgnostic/CAIPs"]
 	path = repos/ChainAgnostic/CAIPs
 	url = git@github.com:ChainAgnostic/CAIPs.git
+	update = none
 [submodule "repos/vitest-dev/vitest"]
 	path = repos/vitest-dev/vitest
 	url = git@github.com:vitest-dev/vitest.git
+	update = none
 [submodule "repos/alchemy-run/alchemy"]
 	path = repos/alchemy-run/alchemy
 	url = git@github.com:alchemy-run/alchemy.git
+	update = none
 [submodule "repos/wevm/vocs"]
 	path = repos/wevm/vocs
 	url = git@github.com:wevm/vocs.git
+	update = none
 [submodule "repos/tempoxyz/docs"]
 	path = repos/tempoxyz/docs
 	url = git@github.com:tempoxyz/docs.git
+	update = none
 [submodule "repos/changesets/changesets"]
 	path = repos/changesets/changesets
 	url = git@github.com:changesets/changesets.git
+	update = none
 [submodule "repos/ChainAgnostic/namespaces"]
 	path = repos/ChainAgnostic/namespaces
 	url = git@github.com:ChainAgnostic/namespaces.git
+	update = none
 [submodule "repos/tempoxyz/wallet-cli"]
 	path = repos/tempoxyz/wallet-cli
 	url = git@github.com:tempoxyz/wallet-cli.git
+	update = none
 [submodule "repos/Effect-TS/tsgo"]
 	path = repos/Effect-TS/tsgo
 	url = git@github.com:Effect-TS/tsgo.git
+	update = none
 [submodule "repos/alchemy-run/distilled"]
 	path = repos/alchemy-run/distilled
 	url = git@github.com:alchemy-run/distilled.git
+	update = none
