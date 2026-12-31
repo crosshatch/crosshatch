@@ -1,12 +1,17 @@
-import { Struct, Schema as S, Effect, Option, Layer, Data, ErrorReporter, flow } from "effect"
-import {
-  Headers,
-  HttpRouter,
-  HttpServerRequest,
-  HttpServerResponse,
-  HttpServerRespondable,
-  FetchHttpClient,
-} from "effect/unstable/http"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import * as ErrorReporter from "effect/ErrorReporter"
+import { flow, pipe } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as Option from "effect/Option"
+import * as S from "effect/Schema"
+import * as Struct from "effect/Struct"
+import * as FetchHttpClient from "effect/unstable/http/FetchHttpClient"
+import * as Headers from "effect/unstable/http/Headers"
+import * as HttpRouter from "effect/unstable/http/HttpRouter"
+import * as HttpServerRequest from "effect/unstable/http/HttpServerRequest"
+import * as HttpServerRespondable from "effect/unstable/http/HttpServerRespondable"
+import * as HttpServerResponse from "effect/unstable/http/HttpServerResponse"
 
 import * as Extension from "./Extension.ts"
 import { SettleResponseFromBase64JsonString, type SettleResponse } from "./FacilitatorApi/index.ts"
@@ -46,7 +51,7 @@ export class PaymentRequired
           NoSuchElementError: () => Effect.undefined,
         }),
       )
-      const required = yield* S.encodeEffect(RequiredFromBase64JsonString)(this.required)
+      const required = yield* pipe(this.required, S.encodeEffect(RequiredFromBase64JsonString))
       return HttpServerResponse.empty({
         status: 402,
         headers: { [PAYMENT_REQUIRED]: required, ...traceInfo },
@@ -71,8 +76,10 @@ export const require = Effect.fnUntraced(function* ({ required }: { readonly req
 })
 
 export const addResponseHeader = (settlement: SettleResponse) => (response: HttpServerResponse.HttpServerResponse) =>
-  S.encodeEffect(SettleResponseFromBase64JsonString)(settlement).pipe(
-    Effect.map((v) => HttpServerResponse.setHeader(PAYMENT_RESPONSE, v)(response)),
+  pipe(
+    settlement,
+    S.encodeEffect(SettleResponseFromBase64JsonString),
+    Effect.map((v) => response.pipe(HttpServerResponse.setHeader(PAYMENT_RESPONSE, v))),
   )
 
 export const layerMiddleware = <X extends ReadonlyArray<Extension.Extension.Any> = []>(
@@ -82,7 +89,9 @@ export const layerMiddleware = <X extends ReadonlyArray<Extension.Extension.Any>
     (effect) =>
       Effect.gen(function* () {
         const { headers } = yield* HttpServerRequest.HttpServerRequest
-        const payload = Headers.get(PAYMENT_SIGNATURE)(headers).pipe(
+        const payload = pipe(
+          headers,
+          Headers.get(PAYMENT_SIGNATURE),
           Option.flatMap(S.decodeUnknownOption(PayloadFromBase64JsonString)),
           Option.getOrUndefined,
         )
@@ -127,9 +136,9 @@ export const layerFetch = Layer.effect(
         if (!requiredHeader) {
           return yield* new NoSuchRequiredError()
         }
-        const required = yield* S.decodeEffect(RequiredFromBase64JsonString)(requiredHeader)
+        const required = yield* pipe(requiredHeader, S.decodeEffect(RequiredFromBase64JsonString))
         const { payload } = yield* payer.createPayload({ required, trace })
-        const encoded = yield* S.encodeEffect(PayloadFromBase64JsonString)(payload)
+        const encoded = yield* pipe(payload, S.encodeEffect(PayloadFromBase64JsonString))
         retry.headers.set(PAYMENT_SIGNATURE, encoded)
         return yield* Effect.promise(() => fetch(retry))
       }).pipe((effect) =>

@@ -1,5 +1,10 @@
-import { Context, Data, Stream, type Schema as S, Effect, Function } from "effect"
-import type { Url } from "effect/unstable/http"
+import * as Context from "effect/Context"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import { dual } from "effect/Function"
+import type * as S from "effect/Schema"
+import * as Stream from "effect/Stream"
+import type * as Url from "effect/unstable/http/Url"
 
 import type { Widget, WidgetPayload } from "./Widget.ts"
 
@@ -25,7 +30,7 @@ export declare namespace Launcher {
   export type Error<E extends S.Top> = LaunchError | Url.UrlError | S.SchemaError | E["Type"]
 }
 
-export const launch = Function.dual<
+export const launch = dual<
   <Payload extends WidgetPayload>(
     payload: Payload["Type"],
   ) => <A extends S.Top, E extends S.Top>(
@@ -42,7 +47,7 @@ export const launch = Function.dual<
     payload: Payload["Type"],
   ) =>
     Launcher.pipe(
-      Effect.map(({ launch }) => launch(widget, payload)),
+      Effect.map((launcher) => launcher.launch(widget, payload)),
       Stream.unwrap,
     ),
 )

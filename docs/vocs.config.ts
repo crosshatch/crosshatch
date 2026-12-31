@@ -2,96 +2,78 @@ import PackageJson from "crosshatch/package.json" with { type: "json" }
 import { Changelog, defineConfig, McpSource } from "vocs/config"
 
 export default defineConfig({
-  title: "Crosshatch",
-  titleTemplate: "%s ⋅ Crosshatch",
   accentColor: "light-dark(#6D5BD0, #A99BFF)",
-  codeHighlight: {
-    themes: {
-      light: "github-light",
-      dark: "tokyo-night",
-    },
-  },
-  checkDeadlinks: true,
-  changelog: Changelog.github({
-    repo: "crosshatch/crosshatch",
-    prereleases: true,
-  }),
-  editLink: {
-    link: "https://github.com/crosshatch/crosshatch/edit/main/docs/src/pages/:path",
-    text: "Edit on GitHub",
-  },
-  renderStrategy: "full-static",
-  mcp: {
-    enabled: true,
-    sources: [McpSource.github({ repo: "crosshatch/crosshatch" })],
-  },
-  description: PackageJson.description,
-  twoslash: { explicitTrigger: false },
-  topNav: [
-    {
-      link: "/",
-      text: "Documentation",
-    },
-    {
-      text: `v${PackageJson.version}`,
-      items: [
-        {
-          text: "Changelog",
-          link: "/changelog",
-        },
-      ],
-    },
-  ],
-  iconUrl: "/icon.svg",
   banner: {
     content: "Crosshatch is in preview. Join the discord for updates.",
     dismissable: false,
     href: "https://discord.gg/CSXCRUKjh9",
     variant: "tip",
   },
+  changelog: Changelog.github({
+    prereleases: true,
+    repo: "crosshatch/crosshatch",
+  }),
+  checkDeadlinks: true,
+  codeHighlight: {
+    themes: {
+      dark: "tokyo-night",
+      light: "github-light",
+    },
+  },
+  description: PackageJson.description,
+  editLink: {
+    link: "https://github.com/crosshatch/crosshatch/edit/main/docs/src/pages/:path",
+    text: "Edit on GitHub",
+  },
+  iconUrl: "/icon.svg",
+  mcp: {
+    enabled: true,
+    sources: [McpSource.github({ repo: "crosshatch/crosshatch" })],
+  },
   ogImageUrl: "https://crosshatch.dev/og.png",
+  renderStrategy: "full-static",
   sidebar: {
     "/": [
       {
-        text: "Introduction",
         items: [
           {
-            text: "Quickstart",
-            link: "/quickstart",
             items: [
-              { text: "For Clients", link: "/quickstart/for-clients" },
-              { text: "For Merchants", link: "/quickstart/for-merchants" },
+              { link: "/quickstart/for-clients", text: "For Clients" },
+              { link: "/quickstart/for-merchants", text: "For Merchants" },
             ],
+            link: "/quickstart",
+            text: "Quickstart",
           },
-          { text: "Lifecycle", link: "/lifecycle" },
-          { text: "Facilitation", link: "/facilitation" },
+          { link: "/lifecycle", text: "Lifecycle" },
+          { link: "/facilitation", text: "Facilitation" },
         ],
+        text: "Introduction",
       },
       {
+        items: [
+          { link: "/asset", text: "Asset" },
+          { link: "/mnemonic", text: "Mnemonic" },
+          { link: "/required", text: "Required" },
+          { link: "/payload", text: "Payload" },
+          { link: "/extension", text: "Extension" },
+        ],
         text: "Core Types",
-        items: [
-          { text: "Asset", link: "/asset" },
-          { text: "Mnemonic", link: "/mnemonic" },
-          { text: "Required", link: "/required" },
-          { text: "Payload", link: "/payload" },
-          { text: "Extension", link: "/extension" },
-        ],
       },
       {
+        items: [
+          { link: "/payer", text: "Payer" },
+          { link: "/bridge", text: "Bridge" },
+          { link: "/chx-rpc", text: "ChxRpc" },
+          { link: "/scheme", text: "Scheme" },
+        ],
         text: "Payment Capability",
-        items: [
-          { text: "Payer", link: "/payer" },
-          { text: "Bridge", link: "/bridge" },
-          { text: "ChxRpc", link: "/chx-rpc" },
-          { text: "Scheme", link: "/scheme" },
-        ],
       },
       {
-        text: "Schemes",
         items: [
-          { text: "EIP-155", link: "/eip155" },
-          { text: "Solana", link: "/solana" },
+          { link: "/eip155", text: "EIP-155" },
+          { link: "/solana", text: "Solana" },
         ],
+        text: "Schemes",
       },
     ],
     "/articles": [{ link: "/articles", text: "All Articles" }],
@@ -101,4 +83,22 @@ export default defineConfig({
     { icon: "discord", link: "https://discord.gg/CSXCRUKjh9" },
     { icon: "x", link: "https://x.com/CrosshatchDev" },
   ],
+  title: "Crosshatch",
+  titleTemplate: "%s ⋅ Crosshatch",
+  topNav: [
+    {
+      link: "/",
+      text: "Documentation",
+    },
+    {
+      items: [
+        {
+          link: "/changelog",
+          text: "Changelog",
+        },
+      ],
+      text: `v${PackageJson.version}`,
+    },
+  ],
+  twoslash: { explicitTrigger: false },
 })

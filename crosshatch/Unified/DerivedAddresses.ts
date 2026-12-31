@@ -1,4 +1,5 @@
-import { Effect, Schema as S } from "effect"
+import * as Effect from "effect/Effect"
+import * as S from "effect/Schema"
 
 import { Eip155Address } from "../Eip155/index.ts"
 import type { Mnemonic } from "../index.ts"

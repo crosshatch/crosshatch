@@ -1,4 +1,4 @@
-import { String } from "effect"
+import * as String from "effect/String"
 
 export const stringRaw = (template: TemplateStringsArray | string, substitutions: ReadonlyArray<unknown>) =>
   typeof template === "string"

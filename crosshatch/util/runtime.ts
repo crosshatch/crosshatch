@@ -1,5 +1,5 @@
-import { Layer } from "effect"
-import { Atom } from "effect/unstable/reactivity"
+import * as Layer from "effect/Layer"
+import * as Atom from "effect/unstable/reactivity/Atom"
 
 export const memoMap = Layer.makeMemoMapUnsafe()
 

@@ -1,5 +1,8 @@
-import { Schema as S, String, Tuple } from "effect"
-import { HttpApiEndpoint, OpenApi } from "effect/unstable/httpapi"
+import * as S from "effect/Schema"
+import * as String from "effect/String"
+import * as Tuple from "effect/Tuple"
+import * as HttpApiEndpoint from "effect/unstable/httpapi/HttpApiEndpoint"
+import * as OpenApi from "effect/unstable/httpapi/OpenApi"
 
 import { Address } from "../Address.ts"
 import { Atomic } from "../Amount.ts"

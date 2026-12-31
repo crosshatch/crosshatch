@@ -1,4 +1,9 @@
-import { Schema as S, Context, Layer, Effect, type Scope, flow } from "effect"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import { flow, pipe } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as S from "effect/Schema"
+import type * as Scope from "effect/Scope"
 
 import type { Payload } from "./Payload.ts"
 import type { Required } from "./Required.ts"
@@ -53,8 +58,6 @@ export declare namespace Extension {
   export type Any = Extension<any, string, string, Info, Enrichment<Info>>
 }
 
-const envelopeInfo = (v: ExtensionEnvelopes | undefined, identifier: string) => v?.[identifier]?.info
-
 export const Service =
   <Self>() =>
   <
@@ -74,10 +77,10 @@ export const Service =
     const { identifier, info, enrichment } = definition
 
     const decodeRequired = (required: Required) =>
-      S.decodeUnknownEffect(S.toCodecJson(info))(envelopeInfo(required.extensions, identifier))
+      pipe(required.extensions?.[identifier]?.info, info.pipe(S.toCodecJson, S.decodeUnknownEffect))
 
     const decodePayload = (payload: Payload) =>
-      S.decodeUnknownEffect(S.toCodecJson(enrichment))(envelopeInfo(payload.extensions, identifier))
+      pipe(payload.extensions?.[identifier]?.info, enrichment.pipe(S.toCodecJson, S.decodeUnknownEffect))
 
     return Object.assign(tag, {
       [TypeId]: TypeId,
@@ -100,9 +103,9 @@ export const layerFromPayload = <
   Layer.effect(
     extension,
     Effect.gen(function* () {
-      const info = envelopeInfo(payload?.extensions, extension.identifier)
+      const info = payload?.extensions?.[extension.identifier]?.info
       if (info) {
-        return yield* S.decodeEffect(S.toCodecJson(extension.enrichment))(info)
+        return yield* pipe(info, extension.enrichment.pipe(S.toCodecJson, S.decodeEffect))
       }
       return
     }),
@@ -134,6 +137,6 @@ export const layerHandler = Effect.fnUntraced(function* <
 ) {
   const registry = yield* ExtensionRegistry
   const context = yield* Effect.context<R>()
-  registry.set(extension, flow(f, Effect.provide(Layer.succeedContext(context)), Effect.scoped))
+  registry.set(extension, flow(f, Effect.provideContext(context), Effect.scoped))
   return Layer.empty
 }, Layer.unwrap)

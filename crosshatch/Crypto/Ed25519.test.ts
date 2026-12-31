@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, Exit } from "effect"
+import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
 
 import { CryptoKey, Ed25519Pair, Ed25519PrivateKey, Ed25519PublicKey, X25519Pair, X25519PrivateKey } from "./index.ts"
 
@@ -10,7 +11,7 @@ describe(import.meta.url, () => {
       const { privateKey, publicKey } = yield* Ed25519Pair.random()
       const data = new TextEncoder().encode("crosshatching")
       const signature = yield* Ed25519PrivateKey.sign(privateKey, data)
-      const verification = yield* Ed25519PublicKey.verify(publicKey, signature, data)
+      const verification = yield* Ed25519PublicKey.verify({ verifier: publicKey, signature, data })
       expect(verification).toBeTruthy()
     }),
   )
@@ -22,9 +23,17 @@ describe(import.meta.url, () => {
       const dataA = new TextEncoder().encode("crosshatching")
       const dataB = new TextEncoder().encode("not crosshatching")
       const signature = yield* Ed25519PrivateKey.sign(pairA.privateKey, dataA)
-      const differentMessageVerification = yield* Ed25519PublicKey.verify(pairA.publicKey, signature, dataB)
+      const differentMessageVerification = yield* Ed25519PublicKey.verify({
+        verifier: pairA.publicKey,
+        signature,
+        data: dataB,
+      })
       expect(differentMessageVerification).toBeFalsy()
-      const differentKeyVerification = yield* Ed25519PublicKey.verify(pairB.publicKey, signature, dataA)
+      const differentKeyVerification = yield* Ed25519PublicKey.verify({
+        verifier: pairB.publicKey,
+        signature,
+        data: dataA,
+      })
       expect(differentKeyVerification).toBeFalsy()
     }),
   )
@@ -46,7 +55,7 @@ describe(import.meta.url, () => {
       const hydrated = yield* Ed25519PrivateKey.fromPkcs8(pkcs8)
       const data = new TextEncoder().encode("crosshatching")
       const signature = yield* Ed25519PrivateKey.sign(hydrated, data)
-      const verification = yield* Ed25519PublicKey.verify(publicKey, signature, data)
+      const verification = yield* Ed25519PublicKey.verify({ verifier: publicKey, signature, data })
       expect(verification).toBeTruthy()
     }),
   )
@@ -95,7 +104,7 @@ describe(import.meta.url, () => {
       const hydrated = yield* Ed25519PrivateKey.fromPkcs8(pkcs8)
       const data = new TextEncoder().encode("crosshatching")
       const signature = yield* Ed25519PrivateKey.sign(hydrated, data)
-      const verification = yield* Ed25519PublicKey.verify(pair.publicKey, signature, data)
+      const verification = yield* Ed25519PublicKey.verify({ verifier: pair.publicKey, signature, data })
       expect(verification).toBeTruthy()
     }),
   )
@@ -110,7 +119,7 @@ describe(import.meta.url, () => {
       expect(publicKeyBytes1).toStrictEqual(publicKeyBytes2)
       const data = new TextEncoder().encode("crosshatching")
       const signature = yield* Ed25519PrivateKey.sign(pair1.privateKey, data)
-      const verification = yield* Ed25519PublicKey.verify(pair2.publicKey, signature, data)
+      const verification = yield* Ed25519PublicKey.verify({ verifier: pair2.publicKey, signature, data })
       expect(verification).toBeTruthy()
     }),
   )

@@ -1,6 +1,12 @@
 import { generateMnemonic, mnemonicToSeedSync, validateMnemonic } from "@scure/bip39"
 import { wordlist } from "@scure/bip39/wordlists/english.js"
-import { Layer, Redacted, Effect, Schema as S, Config, Context, flow } from "effect"
+import * as Config from "effect/Config"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as Redacted from "effect/Redacted"
+import * as S from "effect/Schema"
 
 export const MnemonicText = S.String.check(
   S.makeFilter((text) => validateMnemonic(text, wordlist), {
@@ -18,7 +24,7 @@ export const Mnemonic = Object.assign(Context.Service<Mnemonic, Mnemonic>()("cro
 
 export const fromText = (text: string) => Redacted.make(MnemonicText.make(text))
 
-export const toSeed = (mnemonic: Mnemonic) => mnemonicToSeedSync(Redacted.value(mnemonic))
+export const toSeed = (mnemonic: Mnemonic) => mnemonic.pipe(Redacted.value, mnemonicToSeedSync)
 
 export const layerFromText = flow(fromText, Layer.succeed(Mnemonic))
 

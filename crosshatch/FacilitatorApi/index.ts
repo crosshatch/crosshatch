@@ -1,4 +1,5 @@
-import { HttpApi, HttpApiGroup } from "effect/unstable/httpapi"
+import * as HttpApi from "effect/unstable/httpapi/HttpApi"
+import * as HttpApiGroup from "effect/unstable/httpapi/HttpApiGroup"
 
 import { SettleEndpoint } from "./SettleEndpoint.ts"
 import { SupportedEndpoint } from "./SupportedEndpoint.ts"

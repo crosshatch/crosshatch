@@ -1,4 +1,9 @@
-import { type Cause, Context, Data, Deferred, Effect, Layer } from "effect"
+import type * as Cause from "effect/Cause"
+import * as Context from "effect/Context"
+import * as Data from "effect/Data"
+import * as Deferred from "effect/Deferred"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 
 import type { PaymentId } from "./Extensions/index.ts"
 import * as Payload from "./Payload.ts"
@@ -22,7 +27,7 @@ export class Invoices extends Context.Service<
   }
 >()("crosshatch/Invoices") {}
 
-export const layerMemory = Layer.effect(
+export const layer = Layer.effect(
   Invoices,
   Effect.sync(() => {
     const invoices: Record<

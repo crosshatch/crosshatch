@@ -1,6 +1,6 @@
 import { NodeServices } from "@effect/platform-node"
-import { Effect } from "effect"
-import { Command } from "effect/unstable/cli"
+import * as Effect from "effect/Effect"
+import * as Command from "effect/unstable/cli/Command"
 
 import { foo } from "./foo.ts"
 

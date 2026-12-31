@@ -1,4 +1,6 @@
-import { Effect, Layer, Option } from "effect"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Option from "effect/Option"
 
 import { Erc3009Scheme, Eip155Signer, Permit2Scheme } from "../Eip155/index.ts"
 import { SolanaScheme, SolanaSigner, SolanaState } from "../Solana/index.ts"

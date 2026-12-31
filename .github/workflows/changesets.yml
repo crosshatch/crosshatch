@@ -1,8 +1,8 @@
 name: Changesets
 on:
-  workflow_dispatch:
   push:
     branches: [main]
+  workflow_dispatch:
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 jobs:
   changesets:
@@ -23,11 +23,11 @@ jobs:
       - run: git config fetch.recurseSubmodules false
       - uses: changesets/action@v1
         with:
-          setupGitUser: false
-          version: bash -c "pnpm changeset version && pnpm format"
-          publish: pnpm changeset publish
           commit: version packages
-          title: version packages
           prDraft: create
+          publish: pnpm changeset publish
+          setupGitUser: false
+          title: version packages
+          version: bash -c "pnpm changeset version && pnpm format"
         env:
           GITHUB_TOKEN: ${{ secrets.MADHATCHER_PAT }}

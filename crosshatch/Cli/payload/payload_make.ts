@@ -1,5 +1,11 @@
-import { Config, Console, Effect, Layer, Schema as S } from "effect"
-import { Argument, Command, Flag } from "effect/unstable/cli"
+import * as Config from "effect/Config"
+import * as Console from "effect/Console"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as S from "effect/Schema"
+import * as Argument from "effect/unstable/cli/Argument"
+import * as Command from "effect/unstable/cli/Command"
+import * as Flag from "effect/unstable/cli/Flag"
 
 import * as Accept from "../../Accept.ts"
 import { MnemonicStore } from "../../index.ts"
@@ -21,17 +27,18 @@ export const payloadMake = Command.make("make", {
   Command.withDescription("Create a Payment Payload from Payment Required JSON"),
   Command.withHandler(
     Effect.fn(
-      function* ({ required, stdin }) {
+      function* (config) {
         const payer = yield* Payer.Payer
-        yield* Input.read(required, stdin, "required").pipe(
+        yield* Input.read({ input: config.required, fromStdin: config.stdin, name: "required" }).pipe(
           Effect.flatMap(S.decodeEffect(Required.RequiredFromJsonString)),
           Effect.flatMap((required) => payer.createPayload({ required })),
-          Effect.flatMap((v) => S.encodeEffect(Payload.PayloadJson)(v.payload)),
+          Effect.map((v) => v.payload),
+          Effect.flatMap(S.encodeEffect(Payload.PayloadJson)),
           Effect.map((v) => JSON.stringify(v, null, 2)),
           Effect.andThen(Console.log),
         )
       },
-      (effect, { mnemonic }) =>
+      (effect, config) =>
         Effect.provide(
           effect,
           Payer.layerLocal(Accept.first(Known)).pipe(
@@ -43,7 +50,7 @@ export const payloadMake = Command.make("make", {
                     Effect.map((v) => (v ? SolanaState.layer(v) : Layer.empty)),
                     Layer.unwrap,
                   ),
-                  MnemonicStore.layerMnemonicFromName(mnemonic),
+                  MnemonicStore.layerMnemonicFromName(config.mnemonic),
                 ]),
               ),
             ),

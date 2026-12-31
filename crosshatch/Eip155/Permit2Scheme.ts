@@ -1,4 +1,7 @@
-import { DateTime, Effect, Schema as S, Encoding } from "effect"
+import * as DateTime from "effect/DateTime"
+import * as Effect from "effect/Effect"
+import * as Encoding from "effect/Encoding"
+import * as S from "effect/Schema"
 import { Address } from "ox"
 
 import * as Random from "../Crypto/Random.ts"

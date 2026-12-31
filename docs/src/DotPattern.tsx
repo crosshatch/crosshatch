@@ -4,9 +4,6 @@ import * as React from "react"
 
 export interface DotPatternProps {
   readonly className?: string
-  readonly children?: React.ReactNode
-  /** Dot diameter in pixels */
-  readonly dotSize?: number
   /** Gap between dots in pixels */
   readonly gap?: number
   /** Base dot color (hex) */
@@ -15,11 +12,12 @@ export interface DotPatternProps {
   readonly glowColor?: string
   /** Mouse proximity radius for highlighting */
   readonly proximity?: number
-  /** Glow intensity multiplier */
-  readonly glowIntensity?: number
-  /** Wave animation speed (0 to disable) */
-  readonly waveSpeed?: number
 }
+
+/** Dot diameter in pixels */
+const dotSize = 2
+
+const waveSpeed = 0.5
 
 interface Dot {
   readonly x: number
@@ -43,14 +41,10 @@ const hexToRgb = (hex: string): { readonly r: number; readonly g: number; readon
 
 export const DotPattern = ({
   className,
-  children,
-  dotSize = 2,
   gap = 24,
   baseColor = "#404040",
   glowColor = "#22d3ee",
   proximity = 120,
-  glowIntensity = 1,
-  waveSpeed = 0.5,
 }: DotPatternProps) => {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const containerRef = React.useRef<HTMLDivElement>(null)
@@ -95,7 +89,7 @@ export const DotPattern = ({
       }
     }
     dotsRef.current = dots
-  }, [dotSize, gap])
+  }, [gap])
 
   const draw = React.useCallback(
     function drawFrame(timestamp: number) {
@@ -139,7 +133,7 @@ export const DotPattern = ({
           b = Math.round(baseRgb.b + (glowRgb.b - baseRgb.b) * easedT)
           opacity = Math.min(1, waveOpacity + easedT * 0.7)
           scale = waveScale + easedT * 0.8
-          glow = easedT * glowIntensity
+          glow = easedT
         }
 
         const radius = (dotSize / 2) * scale
@@ -163,7 +157,7 @@ export const DotPattern = ({
 
       animationRef.current = requestAnimationFrame(drawFrame)
     },
-    [proximity, baseRgb.r, baseRgb.g, baseRgb.b, glowRgb.r, glowRgb.g, glowRgb.b, dotSize, glowIntensity, waveSpeed],
+    [proximity, baseRgb.r, baseRgb.g, baseRgb.b, glowRgb.r, glowRgb.g, glowRgb.b],
   )
 
   React.useEffect(() => {
@@ -238,7 +232,6 @@ export const DotPattern = ({
           position: "absolute",
         }}
       />
-      {children && <div style={{ height: "100%", position: "relative", width: "100%", zIndex: 10 }}>{children}</div>}
     </div>
   )
 }

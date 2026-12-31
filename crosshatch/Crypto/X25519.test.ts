@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, Exit } from "effect"
+import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
 
 import { CryptoKey, Ed25519Pair, Ed25519PrivateKey, X25519Pair, X25519PrivateKey, X25519PublicKey } from "./index.ts"
 

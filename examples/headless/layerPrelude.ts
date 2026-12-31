@@ -2,7 +2,9 @@ import { Accept, Payer, Mnemonic } from "crosshatch"
 import * as Known from "crosshatch/Known"
 import { SolanaState } from "crosshatch/Solana"
 import { UnifiedSchemes } from "crosshatch/Unified"
-import { Config, Effect, Layer } from "effect"
+import * as Config from "effect/Config"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 
 export const layerPrelude = Payer.layerLocal(Accept.first(Known)).pipe(
   Layer.provide(

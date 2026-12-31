@@ -1,4 +1,4 @@
-import { Schema as S } from "effect"
+import * as S from "effect/Schema"
 
 export type Symmetric = typeof Symmetric.Type
 export const Symmetric = S.Struct({

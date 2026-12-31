@@ -1,4 +1,5 @@
-import { Schema as S, Context } from "effect"
+import * as Context from "effect/Context"
+import * as S from "effect/Schema"
 
 import { Amount } from "../index.ts"
 

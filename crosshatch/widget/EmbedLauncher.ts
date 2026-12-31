@@ -1,5 +1,10 @@
 import { BrowserStream } from "@effect/platform-browser"
-import { Effect, Queue, Record, Schema as S, Stream, Layer } from "effect"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Queue from "effect/Queue"
+import * as Record from "effect/Record"
+import * as S from "effect/Schema"
+import * as Stream from "effect/Stream"
 
 import { Launcher, LaunchError, type LauncherConfig } from "./Launcher.ts"
 import { ChxWidgetEvent } from "./Self.ts"

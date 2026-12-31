@@ -1,4 +1,7 @@
-import { Effect, Schema as S, Option, Record } from "effect"
+import * as Effect from "effect/Effect"
+import * as Option from "effect/Option"
+import * as Record from "effect/Record"
+import * as S from "effect/Schema"
 
 import type { Denominations, PhysicalAsset } from "./Asset.ts"
 import { ChainId } from "./ChainId.ts"
@@ -10,7 +13,7 @@ export interface AcceptedConfig {
   readonly required: Required
 }
 
-export interface Accepted {
+export interface Acceptance {
   readonly accepted: Requirements
   readonly acceptedI: number
   readonly chainId: ChainId
@@ -20,7 +23,7 @@ export interface Accepted {
 
 export class AcceptError extends S.TaggedError<AcceptError>()("AcceptError", { required: Required }) {}
 
-export type Accept = (config: AcceptedConfig) => Effect.Effect<Accepted, AcceptError>
+export type Accept = (config: AcceptedConfig) => Effect.Effect<Acceptance, AcceptError>
 
 export const first = (denominations: Denominations): Accept =>
   Effect.fnUntraced(function* ({ required }) {

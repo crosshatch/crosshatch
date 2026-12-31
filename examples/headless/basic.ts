@@ -1,8 +1,11 @@
 import { Required, Requirements, Payload, Facilitator } from "crosshatch"
 import { Eip155Address } from "crosshatch/Eip155"
 import { USD } from "crosshatch/Known"
-import { Config, Effect, Layer, Console } from "effect"
-import { FetchHttpClient } from "effect/unstable/http"
+import * as Config from "effect/Config"
+import * as Console from "effect/Console"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as FetchHttpClient from "effect/unstable/http/FetchHttpClient"
 
 import { layerPrelude } from "./layerPrelude.ts"
 

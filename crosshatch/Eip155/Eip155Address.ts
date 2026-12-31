@@ -1,4 +1,5 @@
-import { Schema as S, Effect } from "effect"
+import * as Effect from "effect/Effect"
+import * as S from "effect/Schema"
 import { Address as OxAddress, HdKey, Secp256k1 } from "ox"
 
 import * as Address from "../Address.ts"

@@ -105,3 +105,6 @@
 	path = repos/alchemy-run/distilled
 	url = git@github.com:alchemy-run/distilled.git
 	update = none
+[submodule "std.traits"]
+	path = std.traits
+	url = git@github.com:crosshatch/std.traits.git

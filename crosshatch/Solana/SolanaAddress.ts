@@ -1,5 +1,6 @@
 import { getAddressFromPublicKey } from "@solana/addresses"
-import { Effect, Schema as S } from "effect"
+import * as Effect from "effect/Effect"
+import * as S from "effect/Schema"
 
 import * as Address from "../Address.ts"
 import { Ed25519Pair, Slip10 } from "../Crypto/index.ts"
@@ -16,6 +17,6 @@ export const fromPublicKey = (publicKey: CryptoKey) =>
 
 export const fromMnemonic = (mnemonic: Mnemonic.Mnemonic): Effect.Effect<SolanaAddress, S.SchemaError> =>
   Slip10.derive(Mnemonic.toSeed(mnemonic), [44, 501, 0, 0]).pipe(
-    Effect.flatMap(({ privateKeySeed }) => Ed25519Pair.fromSeed(privateKeySeed)),
-    Effect.flatMap(({ publicKey }) => fromPublicKey(publicKey)),
+    Effect.flatMap((derived) => Ed25519Pair.fromSeed(derived.privateKeySeed)),
+    Effect.flatMap((pair) => fromPublicKey(pair.publicKey)),
   )

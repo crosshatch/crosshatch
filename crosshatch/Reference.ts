@@ -1,4 +1,4 @@
-import { Schema as S } from "effect"
+import * as S from "effect/Schema"
 
 /** CAIP-2 reference — identifies a chain within a namespace. */
 export type Reference = typeof Reference.Type

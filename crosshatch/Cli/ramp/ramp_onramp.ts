@@ -1,5 +1,8 @@
-import { Effect, Schema as S } from "effect"
-import { Command, Flag } from "effect/unstable/cli"
+import * as Effect from "effect/Effect"
+import { pipe } from "effect/Function"
+import * as S from "effect/Schema"
+import * as Command from "effect/unstable/cli/Command"
+import * as Flag from "effect/unstable/cli/Flag"
 
 import { AccountId } from "../../AccountId.ts"
 import * as Amount from "../../Amount.ts"
@@ -10,7 +13,7 @@ import * as Mnemonic from "../../Mnemonic.ts"
 import { Reference } from "../../Reference.ts"
 import { BrowserLauncher } from "../../widget/index.ts"
 
-export const onramp = Command.make("onramp", {
+export const rampOnramp = Command.make("onramp", {
   mnemonic: Flag.String("mnemonic").pipe(Flag.withDefault(undefined), Flag.withDescription("Stored mnemonic name")),
   chain: Flag.String("chain").pipe(
     Flag.withDefault(undefined),
@@ -25,7 +28,7 @@ export const onramp = Command.make("onramp", {
   Command.withHandler(
     Effect.fn(
       function* ({ amount, chain }) {
-        const chainRef = chain === undefined ? Reference.make("8453") : yield* S.decodeEffect(Reference)(chain)
+        const chainRef = chain === undefined ? Reference.make("8453") : yield* pipe(chain, S.decodeEffect(Reference))
         const mnemonic = yield* Mnemonic.Mnemonic
         const address = yield* Eip155Address.fromMnemonic(mnemonic)
         const recipient = AccountId.make(`eip155:${chainRef}:${address}`, { disableChecks: true })
@@ -43,7 +46,7 @@ export const onramp = Command.make("onramp", {
             Effect.flatMap(BrowserLauncher.open),
           )
       },
-      (effect, { mnemonic }) => Effect.provide(effect, MnemonicStore.layerMnemonicFromName(mnemonic)),
+      (effect, config) => Effect.provide(effect, MnemonicStore.layerMnemonicFromName(config.mnemonic)),
     ),
   ),
 )

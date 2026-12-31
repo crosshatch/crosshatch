@@ -1,10 +1,10 @@
 name: Check
 
 on:
-  workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -27,6 +27,6 @@ jobs:
         env:
           CDP_API_KEY_ID: ${{ vars.CDP_API_KEY_ID }}
           CDP_API_KEY_SECRET: ${{ secrets.CDP_API_KEY_SECRET }}
-          MNEMONIC: ${{ secrets.MNEMONIC }}
           EIP155_ADDRESS: ${{ vars.EIP155_ADDRESS }}
+          MNEMONIC: ${{ secrets.MNEMONIC }}
           SOLANA_ADDRESS: ${{ vars.SOLANA_ADDRESS }}

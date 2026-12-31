@@ -1,4 +1,4 @@
-import { Schema as S } from "effect"
+import * as S from "effect/Schema"
 
 import { Widget } from "../widget/index.ts"
 import { Allowance } from "./Allowance.ts"

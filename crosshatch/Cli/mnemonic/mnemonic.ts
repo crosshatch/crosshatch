@@ -1,4 +1,4 @@
-import { Command } from "effect/unstable/cli"
+import * as Command from "effect/unstable/cli/Command"
 
 import { mnemonicAdd } from "./mnemonic_add.ts"
 import { mnemonicImport } from "./mnemonic_import.ts"

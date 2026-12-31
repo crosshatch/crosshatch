@@ -1,4 +1,11 @@
-import { flow, type Types, Array, Effect, Schema as S, Record, Duration, UndefinedOr } from "effect"
+import * as Array from "effect/Array"
+import * as Duration from "effect/Duration"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Record from "effect/Record"
+import * as S from "effect/Schema"
+import type { UnionToIntersection } from "effect/Types"
+import * as UndefinedOr from "effect/UndefinedOr"
 
 import { Address } from "./Address.ts"
 import * as Amount from "./Amount.ts"
@@ -9,7 +16,7 @@ export type Requirements = typeof Requirements.Type
 export const Requirements = S.Struct({
   amount: Amount.Atomic,
   asset: Asset,
-  extra: S.Record(S.String, S.Unknown).pipe(S.optional),
+  extra: S.JsonObject.pipe(S.optional),
   maxTimeoutSeconds: S.Int.check(S.isGreaterThan(0)),
   network: ChainId,
   payTo: Address,
@@ -24,11 +31,7 @@ export type RequirementsLike =
 
 export const logical = Effect.fnUntraced(function* <A extends LogicalAsset>(
   asset: A,
-  {
-    amount,
-    recipients,
-    ttl,
-  }: {
+  config: {
     readonly amount: Amount.Input
     readonly recipients: {
       readonly [K in keyof A]?: { readonly [K2 in keyof A[K]]?: typeof Address.Type | undefined } | undefined
@@ -36,37 +39,41 @@ export const logical = Effect.fnUntraced(function* <A extends LogicalAsset>(
     readonly ttl?: Duration.Input | undefined
   },
 ) {
-  const maxTimeoutSeconds = UndefinedOr.match(ttl, {
+  const maxTimeoutSeconds = UndefinedOr.match(config.ttl, {
     onDefined: flow(Duration.fromInputUnsafe, Duration.toSeconds, Math.ceil),
     onUndefined: () => 300,
   })
-  const nominal = yield* Amount.from(amount)
-  const requirements: Array<Requirements> = []
-  for (const [namespace, references] of Record.toEntries(recipients)) {
-    if (!references) continue
-    for (const [reference, payTo] of Record.toEntries(references)) {
-      const physical = asset[namespace]?.[reference]
-      if (!physical || !payTo) continue
-      const { name, version } = physical
-      requirements.push({
-        amount: yield* Amount.toAtomic(nominal, physical),
-        asset: Asset.make(physical.asset, { disableChecks: true }),
+  const nominal = yield* Amount.from(config.amount)
+  const payees = Record.toEntries(config.recipients).flatMap(([namespace, references]) =>
+    references
+      ? Record.toEntries(references).flatMap(([reference, payTo]) => {
+          const physical = asset[namespace]?.[reference]
+          return physical && payTo
+            ? [{ network: ChainId.make(`${namespace}:${reference}`, { disableChecks: true }), physical, payTo }]
+            : []
+        })
+      : [],
+  )
+  return yield* Effect.forEach(payees, (payee) =>
+    Amount.toAtomic(nominal, payee.physical).pipe(
+      Effect.map((amount): Requirements => ({
+        amount,
+        asset: Asset.make(payee.physical.asset, { disableChecks: true }),
         maxTimeoutSeconds,
-        network: ChainId.make(`${namespace}:${reference}`, { disableChecks: true }),
-        payTo,
+        network: payee.network,
+        payTo: payee.payTo,
         scheme: "exact",
-        extra: { name, version },
-      })
-    }
-  }
-  return requirements
+        extra: { name: payee.physical.name, version: payee.physical.version },
+      })),
+    ),
+  )
 })
 
 export const denomination = <A extends Denomination>(
   denomination: A,
   config: {
     readonly amount: Amount.Input
-    readonly recipients: Types.UnionToIntersection<
+    readonly recipients: UnionToIntersection<
       {
         readonly [K in keyof A]: {
           readonly [K2 in keyof A[K]]?:

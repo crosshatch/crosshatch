@@ -1,4 +1,10 @@
-import { Array, Schema as S, Context, Effect, Layer, Record, flow } from "effect"
+import * as Array from "effect/Array"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import { flow, pipe } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as Record from "effect/Record"
+import * as S from "effect/Schema"
 
 import type { Accept, AcceptError } from "./Accept.ts"
 import * as Bridge from "./Bridge.ts"
@@ -38,7 +44,7 @@ export const layerLocal = (accept: Accept) =>
                   return
                 }
                 const [{ info: Info, enrichment: Enrichment }, f] = extension
-                const info = yield* S.decodeEffect(S.toCodecJson(Info))(envelope.info)
+                const info = yield* pipe(envelope.info, Info.pipe(S.toCodecJson, S.decodeEffect))
                 const enrichment = yield* f({ accepted, info, payload, required }).pipe(
                   Effect.flatMap(S.encodeEffect(S.toCodecJson(Enrichment))),
                 )
@@ -70,9 +76,9 @@ export const layerLocal = (accept: Accept) =>
     }),
   )
 
-export const layerFromBridge = Effect.map(Bridge.Bridge, ({ propose }) => ({
+export const layerFromBridge = Effect.map(Bridge.Bridge, (bridge) => ({
   createPayload: flow(
-    propose,
+    bridge.propose,
     Effect.catchTags({
       ProposeError: (cause) => new CreatePayloadError({ cause }),
     }),

@@ -1,5 +1,7 @@
-import { Schema as S, String } from "effect"
-import { HttpApiEndpoint, OpenApi } from "effect/unstable/httpapi"
+import * as S from "effect/Schema"
+import * as String from "effect/String"
+import * as HttpApiEndpoint from "effect/unstable/httpapi/HttpApiEndpoint"
+import * as OpenApi from "effect/unstable/httpapi/OpenApi"
 
 import { ChainId } from "../ChainId.ts"
 import { Version } from "../Version.ts"

@@ -1,5 +1,10 @@
-import { Config, Context, Effect, Layer, Schema as S, Option } from "effect"
-import { HttpApiClient } from "effect/unstable/httpapi"
+import * as Config from "effect/Config"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Option from "effect/Option"
+import * as S from "effect/Schema"
+import * as HttpApiClient from "effect/unstable/httpapi/HttpApiClient"
 
 import { Address } from "./Address.ts"
 import { ChainId } from "./ChainId.ts"
@@ -30,8 +35,7 @@ export const layer = (config?: { readonly baseUrl?: string | undefined }) =>
             }),
           ),
         ))
-      const { facilitator } = yield* HttpApiClient.make(FacilitatorApi, { baseUrl })
-      return facilitator
+      return yield* HttpApiClient.make(FacilitatorApi, { baseUrl }).pipe(Effect.map((client) => client.facilitator))
     }),
   )
 

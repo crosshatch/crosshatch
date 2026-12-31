@@ -1,4 +1,7 @@
-import { Schema as S, flow, Tuple, Struct } from "effect"
+import { flow } from "effect/Function"
+import * as S from "effect/Schema"
+import * as Struct from "effect/Struct"
+import * as Tuple from "effect/Tuple"
 
 export type TopFromString = S.Codec<any, string, any, any>
 

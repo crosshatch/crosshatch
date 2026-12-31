@@ -1,5 +1,11 @@
-import { Schema as S, Stream, Context, PubSub, Layer, Effect } from "effect"
-import { Rpc, RpcGroup } from "effect/unstable/rpc"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as PubSub from "effect/PubSub"
+import * as S from "effect/Schema"
+import * as Stream from "effect/Stream"
+import * as Rpc from "effect/unstable/rpc/Rpc"
+import * as RpcGroup from "effect/unstable/rpc/RpcGroup"
 
 import * as Bridge from "./Bridge.ts"
 import { PaymentId } from "./Extensions/index.ts"
@@ -14,6 +20,10 @@ export const ChxEvent = S.TaggedUnion({
 
 export class ChxEvents extends Context.Service<ChxEvents, PubSub.PubSub<ChxEvent>>()("crosshatch/ChxRpc/ChxEvents") {}
 
+export class SendPaymentError extends S.TaggedError<SendPaymentError>()("SendPaymentError", {
+  cause: S.Unknown.pipe(S.optional),
+}) {}
+
 export class ChxRpcGroup extends RpcGroup.make(
   Rpc.make("crosshatch_StreamEvents", {
     success: ChxEvent,
@@ -21,11 +31,10 @@ export class ChxRpcGroup extends RpcGroup.make(
   }),
   Rpc.make("crosshatch_SendPayment", {
     payload: S.Struct({
-      traceId: S.String.pipe(S.optional),
       payload: Payload,
     }),
     success: S.Void,
-    error: S.Never,
+    error: SendPaymentError,
   }),
 ) {}
 
@@ -36,25 +45,30 @@ export const layer = Layer.mergeAll(
       const invoices = yield* Invoices.Invoices
       const events = yield* ChxEvents
       return {
-        createTrace: (config) => PubSub.publish(events, { _tag: "CreateTrace", config }),
-        propose: Effect.fnUntraced(function* (proposal) {
-          const { id } = yield* PaymentId.FromMerchant.decodeRequired(proposal.required)
-          yield* invoices.add(proposal.required.accepts, id)
-          yield* PubSub.publish(events, { _tag: "Propose", proposal })
-          const payload = yield* invoices.await(id)
-          return { payload }
-        }, Effect.orDie),
+        createTrace: (config) => PubSub.publish(events, ChxEvent.cases.CreateTrace.make({ config })),
+        propose: Effect.fnUntraced(
+          function* (proposal) {
+            const { id } = yield* PaymentId.FromMerchant.decodeRequired(proposal.required)
+            yield* invoices.add(proposal.required.accepts, id)
+            yield* PubSub.publish(events, ChxEvent.cases.Propose.make({ proposal }))
+            return yield* invoices.await(id).pipe(Effect.map((payload) => ({ payload })))
+          },
+          Effect.mapError((cause) => Bridge.ProposeError.make({ cause })),
+        ),
       }
     }),
   ),
   ChxRpcGroup.toLayer({
     crosshatch_StreamEvents: () => ChxEvents.pipe(Effect.map(Stream.fromPubSub), Stream.unwrap),
-    crosshatch_SendPayment: Effect.fnUntraced(function* ({ payload }) {
-      const invoices = yield* Invoices.Invoices
-      const id = yield* PaymentId.FromMerchant.decodePayload(payload).pipe(
-        Effect.flatMap(({ id }) => Effect.fromNullishOr(id)),
-      )
-      yield* invoices.resolve(id, payload)
-    }, Effect.orDie),
+    crosshatch_SendPayment: Effect.fnUntraced(
+      function* ({ payload }) {
+        const invoices = yield* Invoices.Invoices
+        const id = yield* PaymentId.FromMerchant.decodePayload(payload).pipe(
+          Effect.flatMap((enrichment) => Effect.fromNullishOr(enrichment.id)),
+        )
+        yield* invoices.resolve(id, payload)
+      },
+      Effect.mapError((cause) => SendPaymentError.make({ cause })),
+    ),
   }),
 ).pipe(Layer.provideMerge([Layer.effect(ChxEvents, PubSub.unbounded())]))

@@ -1,5 +1,9 @@
-import { Effect, flow, Option, Schema } from "effect"
-import { Command, Flag } from "effect/unstable/cli"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Option from "effect/Option"
+import * as Schema from "effect/Schema"
+import * as Command from "effect/unstable/cli/Command"
+import * as Flag from "effect/unstable/cli/Flag"
 
 import * as Dev from "../../Dev/index.ts"
 

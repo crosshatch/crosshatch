@@ -1,5 +1,13 @@
 import { BrowserWorker, BrowserStream } from "@effect/platform-browser"
-import { type Cause, Effect, Fiber, Layer, Stream, Schema as S, Schedule, Data, Record } from "effect"
+import type * as Cause from "effect/Cause"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import * as Fiber from "effect/Fiber"
+import * as Layer from "effect/Layer"
+import * as Record from "effect/Record"
+import * as Schedule from "effect/Schedule"
+import * as S from "effect/Schema"
+import * as Stream from "effect/Stream"
 
 import { ChxDomain } from "../util/index.ts"
 import { Host } from "../widget/index.ts"
@@ -13,7 +21,7 @@ export const layer = Effect.gen(function* () {
   yield* Host.hostListener.pipe(Effect.forkScoped)
   const { url } = yield* ChxDomain.ChxDomain
   const fiber = yield* BrowserStream.fromEventListenerWindow("message").pipe(
-    Stream.filter(({ data, origin }) => origin.startsWith(url) && S.is(RequestFacadeIntroduction)(data)),
+    Stream.filter((event) => event.origin.startsWith(url) && S.is(RequestFacadeIntroduction)(event.data)),
     Stream.take(1),
     Stream.runDrain,
     Effect.forkScoped,
@@ -37,7 +45,10 @@ export const layer = Effect.gen(function* () {
   yield* Effect.addFinalizer(() => Effect.sync(() => iframe.remove()))
   return BrowserWorker.layer(() => port1)
 }).pipe(
-  Effect.retry(Schedule.exponential("100 millis", 2).pipe(Schedule.jittered, Schedule.upTo({ times: 6 }))),
+  Effect.retry({
+    schedule: Schedule.exponential("100 millis", 2).pipe(Schedule.jittered, Schedule.upTo({ times: 6 })),
+    while: (error) => error._tag === "FacadeWorkerError",
+  }),
   Layer.unwrap,
 )
 

@@ -1,4 +1,10 @@
-import { BigDecimal, Effect, Option, Schema as S, SchemaGetter, SchemaIssue } from "effect"
+import * as BigDecimal from "effect/BigDecimal"
+import * as Effect from "effect/Effect"
+import { pipe } from "effect/Function"
+import * as Option from "effect/Option"
+import * as S from "effect/Schema"
+import * as SchemaGetter from "effect/SchemaGetter"
+import * as SchemaIssue from "effect/SchemaIssue"
 
 /** An asset quantity expressed in atomic (smallest-denomination) units, e.g. wei or USDC base units. */
 export type Atomic = typeof Atomic.Type
@@ -22,22 +28,24 @@ export type Input = number | bigint | string | BigDecimal.BigDecimal
 const fail = (input: unknown, expected: string) =>
   new S.SchemaError(new SchemaIssue.InvalidValue({ expected }, input, { reportInput: true }))
 
+const decodeAmount = S.decodeEffect(Amount)
+
 export const from = Effect.fnUntraced(function* (input: Input) {
   let decimal: BigDecimal.BigDecimal | undefined
   if (typeof input === "number") {
     if (!Number.isFinite(input)) return yield* fail(input, "a finite number")
-    decimal = Option.getOrUndefined(BigDecimal.fromNumber(input))
+    decimal = pipe(input, BigDecimal.fromNumber, Option.getOrUndefined)
   } else if (typeof input === "bigint") {
     decimal = BigDecimal.fromBigInt(input)
   } else if (typeof input === "string") {
     const trimmed = input.trim()
     if (trimmed === "") return yield* fail(input, "a non-empty amount string")
-    decimal = Option.getOrUndefined(BigDecimal.fromString(trimmed))
+    decimal = pipe(trimmed, BigDecimal.fromString, Option.getOrUndefined)
   } else {
     decimal = input
   }
   if (decimal === undefined) return yield* fail(input, "an amount that can be parsed into a BigDecimal")
-  return yield* S.decodeEffect(Amount)(decimal)
+  return yield* decodeAmount(decimal)
 })
 
 /**
@@ -59,23 +67,24 @@ export interface AtomicUnit {
   readonly rounding?: BigDecimal.RoundingMode | undefined
 }
 
-const unscaled = (decimal: BigDecimal.BigDecimal, decimals: Decimals): bigint =>
-  decimal.value * 10n ** BigInt(decimals - decimal.scale)
-
 /**
  * Converts a nominal {@link Amount} to {@link Atomic} units, rounding (per `unit.rounding`)
  * when the amount is more precise than the unit allows.
  */
 export const toAtomic = Effect.fnUntraced(function* (amount: Amount, unit: AtomicUnit) {
   const decimals = yield* decodeDecimals(unit.decimals)
-  const rounded = BigDecimal.normalize(BigDecimal.round(amount, { scale: decimals, mode: unit.rounding ?? "ceil" }))
-  return Atomic.make(unscaled(rounded, decimals).toString(), { disableChecks: true })
+  const units = pipe(
+    amount,
+    BigDecimal.round({ scale: decimals, mode: unit.rounding ?? "ceil" }),
+    BigDecimal.scale(decimals),
+  ).value
+  return Atomic.make(units.toString(), { disableChecks: true })
 })
 
 /** Converts {@link Atomic} units back to a nominal {@link Amount}, losslessly. */
 export const fromAtomic = Effect.fnUntraced(function* (atomic: Atomic, unit: AtomicUnit) {
   const decimals = yield* decodeDecimals(unit.decimals)
-  return yield* S.decodeEffect(Amount)(BigDecimal.make(BigInt(atomic), decimals))
+  return yield* decodeAmount(BigDecimal.make(BigInt(atomic), decimals))
 })
 
 /**
@@ -120,8 +129,7 @@ export const AmountFromString = S.String.pipe(
  */
 export const display = Effect.fnUntraced(function* (amount: Amount, decimalsInput: number) {
   const decimals = yield* decodeDecimals(decimalsInput)
-  const rounded = BigDecimal.normalize(BigDecimal.round(amount, { scale: decimals, mode: "floor" }))
-  const units = unscaled(rounded, decimals)
+  const units = pipe(amount, BigDecimal.round({ scale: decimals, mode: "floor" }), BigDecimal.scale(decimals)).value
   const scale = 10n ** BigInt(decimals)
   const fraction = decimals === 0 ? "" : `.${(units % scale).toString().padStart(decimals, "0")}`
   return `${units / scale}${fraction}`

@@ -1,4 +1,5 @@
-import { Effect, Schema as S } from "effect"
+import * as Effect from "effect/Effect"
+import * as S from "effect/Schema"
 
 import * as CryptoKey from "./CryptoKey.ts"
 import * as Random from "./Random.ts"
@@ -30,10 +31,9 @@ export const encrypt = Effect.fnUntraced(function* (publicKey: X25519PublicKey, 
   const cv = yield* Effect.promise(() => crypto.subtle.encrypt({ iv, name: "AES-GCM" }, aeadKey, value.slice())).pipe(
     Effect.map((v) => new Uint8Array(v)),
   )
-  const encrypter = yield* Effect.promise(() => crypto.subtle.exportKey("raw", eph.publicKey)).pipe(
-    Effect.map((v) => new Uint8Array(v)),
+  return yield* Effect.promise(() => crypto.subtle.exportKey("raw", eph.publicKey)).pipe(
+    Effect.map((v) => ({ cv, encrypter: new Uint8Array(v), iv })),
   )
-  return { cv, encrypter, iv }
 })
 
 export const fromBytes = (raw: Uint8Array) =>

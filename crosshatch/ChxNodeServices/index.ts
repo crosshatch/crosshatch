@@ -1,4 +1,4 @@
-import { Layer } from "effect"
+import * as Layer from "effect/Layer"
 
 import * as NodeKeychain from "./NodeKeychain.ts"
 import * as NodeMnemonicStore from "./NodeMnemonicStore.ts"
