@@ -1,4 +1,7 @@
-import { Effect, Schema as S, Context, type Ref } from "effect"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import type * as Ref from "effect/Ref"
+import * as S from "effect/Schema"
 
 import * as Ed25519PrivateKey from "./Ed25519PrivateKey.ts"
 import * as Ed25519PublicKey from "./Ed25519PublicKey.ts"
@@ -21,11 +24,11 @@ export const Ed25519Pair = Object.assign(
   Ed25519Pair_,
 )
 
-export const fromNative = ({ privateKey, publicKey }: CryptoKeyPair) =>
+export const fromNative = (pair: CryptoKeyPair) =>
   Ed25519Pair.make(
     {
-      privateKey: Ed25519PrivateKey.Ed25519PrivateKey.make(privateKey, { disableChecks: true }),
-      publicKey: Ed25519PublicKey.Ed25519PublicKey.make(publicKey, { disableChecks: true }),
+      privateKey: Ed25519PrivateKey.Ed25519PrivateKey.make(pair.privateKey, { disableChecks: true }),
+      publicKey: Ed25519PublicKey.Ed25519PublicKey.make(pair.publicKey, { disableChecks: true }),
     },
     { disableChecks: true },
   )

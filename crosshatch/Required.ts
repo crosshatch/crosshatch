@@ -1,4 +1,7 @@
-import { Schema as S, Effect, Context } from "effect"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import { pipe } from "effect/Function"
+import * as S from "effect/Schema"
 
 import { type Extension, ExtensionEnvelopes } from "./Extension.ts"
 import { Requirements, type RequirementsLike } from "./Requirements.ts"
@@ -23,36 +26,30 @@ export class RequiredUrl extends Context.Reference<string | undefined>("crosshat
   defaultValue: () => undefined,
 }) {}
 
-export const make = Effect.fnUntraced(function* (
-  template?: TemplateStringsArray | string,
-  ...substitutions: ReadonlyArray<unknown>
-) {
-  const url = yield* RequiredUrl
-  return {
-    accepts: [],
-    x402Version: 2,
-    resource: {
-      url,
-      ...(template && {
-        description: stringRaw(template, substitutions),
-      }),
-    },
-  } satisfies Required
-})
+export const make = (template?: TemplateStringsArray | string, ...substitutions: ReadonlyArray<unknown>) =>
+  RequiredUrl.pipe(
+    Effect.map(
+      (url) =>
+        ({
+          accepts: [],
+          x402Version: 2,
+          resource: {
+            url,
+            ...(template && {
+              description: stringRaw(template, substitutions),
+            }),
+          },
+        }) satisfies Required,
+    ),
+  )
 
 export const accept =
   (...acceptsInputs: ReadonlyArray<RequirementsLike>) =>
   <E, R>(effect: Effect.Effect<Required, E, R>): Effect.Effect<Required, E | S.SchemaError, R> =>
-    Effect.flatMap(
-      effect,
-      Effect.fnUntraced(function* ({ accepts, ...rest }) {
-        return {
-          ...rest,
-          accepts: yield* Effect.forEach(acceptsInputs ?? [], (v) => (Effect.isEffect(v) ? v : Effect.succeed(v))).pipe(
-            Effect.map((v) => v.flat()),
-          ),
-        }
-      }),
+    Effect.flatMap(effect, (required) =>
+      Effect.forEach(acceptsInputs, (v) => (Effect.isEffect(v) ? v : Effect.succeed(v))).pipe(
+        Effect.map((accepts) => ({ ...required, accepts: accepts.flat() })),
+      ),
     )
 
 export const extend =
@@ -69,22 +66,20 @@ export const extend =
   <E, R>(
     effect: Effect.Effect<Required, E, R>,
   ): Effect.Effect<Required, E | S.SchemaError, R | ExtensionPayload["EncodingServices"]> =>
-    Effect.flatMap(
-      effect,
-      Effect.fnUntraced(function* ({ extensions, ...rest }) {
-        const envelope = yield* Effect.all(
-          {
-            schema: S.encodeUnknownEffect(S.Json)(S.toJsonSchemaDocument(extension.info)),
-            info: S.encodeEffect(S.toCodecJson(extension.info))(payload),
-          },
-          { concurrency: "unbounded" },
-        )
-        return {
-          ...rest,
+    Effect.flatMap(effect, (required) =>
+      Effect.all(
+        {
+          schema: extension.info.pipe(S.toJsonSchemaDocument, S.encodeUnknownEffect(S.Json)),
+          info: pipe(payload, extension.info.pipe(S.toCodecJson, S.encodeEffect)),
+        },
+        { concurrency: "unbounded" },
+      ).pipe(
+        Effect.map((envelope) => ({
+          ...required,
           extensions: {
-            ...extensions,
+            ...required.extensions,
             [extension.identifier]: envelope,
           },
-        }
-      }),
+        })),
+      ),
     )

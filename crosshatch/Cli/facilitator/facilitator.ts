@@ -1,10 +1,10 @@
-import { Command } from "effect/unstable/cli"
+import * as Command from "effect/unstable/cli/Command"
 
-import { settle } from "./facilitator_settle.ts"
-import { supported } from "./facilitator_supported.ts"
-import { verify } from "./facilitator_verify.ts"
+import { facilitatorSettle } from "./facilitator_settle.ts"
+import { facilitatorSupported } from "./facilitator_supported.ts"
+import { facilitatorVerify } from "./facilitator_verify.ts"
 
 export const facilitator = Command.make("facilitator").pipe(
   Command.withDescription("Interact with an x402 facilitator"),
-  Command.withSubcommands([supported, verify, settle]),
+  Command.withSubcommands([facilitatorSupported, facilitatorVerify, facilitatorSettle]),
 )

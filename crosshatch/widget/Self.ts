@@ -1,4 +1,5 @@
-import { Schema as S, Struct } from "effect"
+import * as S from "effect/Schema"
+import * as Struct from "effect/Struct"
 
 export const parent = () => (globalThis.opener as Window | null) ?? globalThis.parent
 

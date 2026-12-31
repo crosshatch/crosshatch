@@ -41,6 +41,7 @@
     "oxlint-tsgolint": "catalog:",
     "pkg-pr-new": "catalog:",
     "playwright": "catalog:",
+    "traits": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

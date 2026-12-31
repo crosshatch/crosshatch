@@ -1,4 +1,7 @@
-import { DateTime, Effect, Schema as S, Encoding } from "effect"
+import * as DateTime from "effect/DateTime"
+import * as Effect from "effect/Effect"
+import * as Encoding from "effect/Encoding"
+import * as S from "effect/Schema"
 import { Address, type Hex } from "ox"
 
 import * as Random from "../Crypto/Random.ts"
@@ -38,7 +41,7 @@ export const ERC3009_ABI_TYPES = {
 } as const
 
 export const layer = Erc3009Scheme.layer({ known: S.Void, extra: Extra }, () =>
-  Effect.fnUntraced(function* ({ accepted, physical: { name, version } }) {
+  Effect.fnUntraced(function* ({ accepted, physical }) {
     const now = Math.floor(DateTime.toEpochMillis(yield* DateTime.now) / 1000)
     const chainId = parseInt(accepted.network.split(":")[1]!)
     const signer = yield* Eip155Signer
@@ -52,8 +55,8 @@ export const layer = Erc3009Scheme.layer({ known: S.Void, extra: Extra }, () =>
     }
     const signature = signer.signTypedData({
       domain: {
-        name,
-        version,
+        name: physical.name,
+        version: physical.version,
         chainId,
         verifyingContract: Address.from(accepted.asset, { checksum: true }),
       },

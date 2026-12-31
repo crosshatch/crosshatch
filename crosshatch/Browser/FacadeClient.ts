@@ -1,5 +1,6 @@
-import { Layer, Context } from "effect"
-import { RpcClient } from "effect/unstable/rpc"
+import * as Context from "effect/Context"
+import * as Layer from "effect/Layer"
+import * as RpcClient from "effect/unstable/rpc/RpcClient"
 
 import { FacadeRpcGroup } from "./FacadeRpcGroup.ts"
 import * as FacadeWorker from "./FacadeWorker.ts"

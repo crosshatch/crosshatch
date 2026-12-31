@@ -1,5 +1,6 @@
 import { type Blockhash, createSolanaRpc } from "@solana/kit"
-import { Effect, Layer } from "effect"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 
 import * as State from "../State.ts"
 

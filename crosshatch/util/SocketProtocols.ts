@@ -1,5 +1,12 @@
-import { Layer, Effect, flow, Option, Schema as S, SchemaGetter, Context } from "effect"
-import { HttpServerRequest, Headers } from "effect/unstable/http"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as Option from "effect/Option"
+import * as S from "effect/Schema"
+import * as SchemaGetter from "effect/SchemaGetter"
+import * as Headers from "effect/unstable/http/Headers"
+import * as HttpServerRequest from "effect/unstable/http/HttpServerRequest"
 
 export const SocketProtocolsKey = "Sec-WebSocket-Protocol" as const
 
@@ -16,16 +23,14 @@ export interface SocketProtocols extends SocketProtocols_ {}
 
 export const SocketProtocols = Object.assign(
   Context.Service<SocketProtocols>()("crosshatch/util/SocketProtocols", {
-    make: HttpServerRequest.HttpServerRequest.pipe(
-      Effect.flatMap(
-        flow(
-          (v) => v.headers,
-          Headers.get(SocketProtocolsKey),
-          Option.match({
-            onSome: S.decodeEffect(SocketProtocols_),
-            onNone: () => Effect.undefined,
-          }),
-        ),
+    make: HttpServerRequest.HttpServerRequest.use(
+      flow(
+        (v) => v.headers,
+        Headers.get(SocketProtocolsKey),
+        Option.match({
+          onSome: S.decodeEffect(SocketProtocols_),
+          onNone: () => Effect.undefined,
+        }),
       ),
     ),
   }),

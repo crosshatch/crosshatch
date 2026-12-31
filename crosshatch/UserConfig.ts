@@ -1,4 +1,7 @@
-import { Context, type Effect, Schema as S, Data } from "effect"
+import * as Context from "effect/Context"
+import * as Data from "effect/Data"
+import type * as Effect from "effect/Effect"
+import * as S from "effect/Schema"
 
 import { Envelope } from "./Crypto/index.ts"
 import { DerivedAddresses } from "./Unified/index.ts"

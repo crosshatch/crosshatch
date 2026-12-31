@@ -1,18 +1,17 @@
-import {
-  Effect,
-  Encoding,
-  Ref,
-  Option,
-  Schema as S,
-  Context,
-  Data,
-  pipe,
-  flow,
-  Layer,
-  UndefinedOr,
-  SchemaIssue,
-} from "effect"
-import { HttpServerRequest, Headers, FetchHttpClient } from "effect/unstable/http"
+import * as Context from "effect/Context"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import * as Encoding from "effect/Encoding"
+import { pipe, flow } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as Option from "effect/Option"
+import * as Ref from "effect/Ref"
+import * as S from "effect/Schema"
+import * as SchemaIssue from "effect/SchemaIssue"
+import * as UndefinedOr from "effect/UndefinedOr"
+import * as FetchHttpClient from "effect/unstable/http/FetchHttpClient"
+import * as Headers from "effect/unstable/http/Headers"
+import * as HttpServerRequest from "effect/unstable/http/HttpServerRequest"
 import { createSignature, verifySignature } from "http-message-sig"
 
 import * as CryptoKey from "./CryptoKey.ts"
@@ -42,7 +41,7 @@ export const layer = Layer.effect(
   Signature,
   Effect.gen(function* () {
     const request = yield* HttpServerRequest.HttpServerRequest
-    let { method, url: pathname, headers } = request
+    const { method, url, headers } = request
     const signatureHeaders = Option.all({
       [SignatureKey]: Headers.get(headers, SignatureKey),
       [SignatureInputKey]: Headers.get(headers, SignatureInputKey),
@@ -52,7 +51,7 @@ export const layer = Layer.effect(
       Option.orElse(() => Headers.get(headers, "Host")),
       Option.getOrElse(() => new URL(request.originalUrl).host),
     )
-    const message = new Request(`https://${host}${pathname}`, { method, headers })
+    const message = new Request(`https://${host}${url}`, { method, headers })
     if (signatureHeaders[SignatureInputKey].includes('"digest"')) {
       const digest = yield* request.arrayBuffer.pipe(Effect.flatMap(calculateDigest))
       yield* Headers.get(headers, "digest").pipe(
@@ -62,7 +61,7 @@ export const layer = Layer.effect(
         }),
       )
     }
-    const verified = yield* Effect.tryPromise({
+    return yield* Effect.tryPromise({
       try: () =>
         verifySignature(message, {
           policy: {
@@ -70,9 +69,9 @@ export const layer = Layer.effect(
             requiredComponents: [],
             requiredParameters: ["keyid"],
           },
-          resolveVerifier: async ({ parameters }) => {
+          resolveVerifier: async (candidate) => {
             const publicKey = await pipe(
-              parameters,
+              candidate.parameters,
               S.decodeUnknownEffect(S.Struct({ keyid: S.String })),
               Effect.map(flow((v) => v.keyid, Encoding.decodeBase64Url)),
               Effect.flatMap(Effect.fromResult),
@@ -82,14 +81,13 @@ export const layer = Layer.effect(
             return {
               algorithm: "ed25519",
               verify: (data: Uint8Array, signature: Uint8Array) =>
-                Ed25519PublicKey.verify(publicKey, signature, data).pipe(Effect.runPromise),
+                Ed25519PublicKey.verify({ verifier: publicKey, signature, data }).pipe(Effect.runPromise),
               publicKey,
             }
           },
         }),
       catch: () => new SignatureError(),
-    })
-    return verified.verifier.publicKey
+    }).pipe(Effect.map((verified) => verified.verifier.publicKey))
   }),
 )
 
@@ -100,39 +98,41 @@ export const layerFetch = Layer.effect(
     const fetch = yield* Effect.serviceOption(FetchHttpClient.Fetch).pipe(
       Effect.map(Option.getOrElse(() => globalThis.fetch)),
     )
-    return (input, init) =>
-      Effect.gen(function* () {
-        const request = new Request(input, init)
-        const digest = yield* Effect.promise(() => request.clone().arrayBuffer()).pipe(Effect.flatMap(calculateDigest))
-        request.headers.set("digest", digest)
-        const { publicKey, privateKey } = yield* Ref.get(ref).pipe(
-          Effect.flatMap(
-            UndefinedOr.match({
-              onDefined: Effect.succeed,
-              onUndefined: () => new S.SchemaError(new SchemaIssue.InvalidValue()),
-            }),
-          ),
-        )
-        const keyid = yield* CryptoKey.toBytes(publicKey).pipe(Effect.map(Encoding.encodeBase64Url))
-        const { signature, signatureInput } = yield* Effect.promise(() =>
-          createSignature(request, {
-            components: ["@authority", "@method", "@path", "@query", "content-type", "digest"],
-            parameters: { keyid },
-            signer: {
-              algorithm: "ed25519",
-              sign: (data: Uint8Array) => Ed25519PrivateKey.sign(privateKey, data).pipe(Effect.runPromise),
-            },
+    const signedFetch = Effect.fn("HttpSignature.fetch")(function* (
+      input: RequestInfo | URL,
+      init: RequestInit | undefined,
+    ) {
+      const request = new Request(input, init)
+      const digest = yield* Effect.promise(() => request.clone().arrayBuffer()).pipe(Effect.flatMap(calculateDigest))
+      request.headers.set("digest", digest)
+      const { publicKey, privateKey } = yield* Ref.get(ref).pipe(
+        Effect.flatMap(
+          UndefinedOr.match({
+            onDefined: Effect.succeed,
+            onUndefined: () => new S.SchemaError(new SchemaIssue.InvalidValue()),
           }),
-        )
-        request.headers.append(SignatureKey, signature)
-        request.headers.append(SignatureInputKey, signatureInput)
-        return yield* Effect.promise(() => fetch(request))
-      }).pipe((effect) =>
-        // @effect-diagnostics-next-line runEffectInsideEffect:off
-        Effect.runPromise(effect, {
-          signal: init?.signal ?? undefined,
+        ),
+      )
+      const keyid = yield* CryptoKey.toBytes(publicKey).pipe(Effect.map(Encoding.encodeBase64Url))
+      const { signature, signatureInput } = yield* Effect.promise(() =>
+        createSignature(request, {
+          components: ["@authority", "@method", "@path", "@query", "content-type", "digest"],
+          parameters: { keyid },
+          signer: {
+            algorithm: "ed25519",
+            sign: (data: Uint8Array) => Ed25519PrivateKey.sign(privateKey, data).pipe(Effect.runPromise),
+          },
         }),
       )
+      request.headers.append(SignatureKey, signature)
+      request.headers.append(SignatureInputKey, signatureInput)
+      return yield* Effect.promise(() => fetch(request))
+    })
+    return (input, init) =>
+      // @effect-diagnostics-next-line runEffectInsideEffect:off
+      Effect.runPromise(signedFetch(input, init), {
+        signal: init?.signal ?? undefined,
+      })
   }),
 )
 

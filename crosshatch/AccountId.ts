@@ -1,4 +1,4 @@
-import { Schema as S } from "effect"
+import * as S from "effect/Schema"
 
 import { Address } from "./Address.ts"
 import { ChainId } from "./ChainId.ts"

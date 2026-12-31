@@ -1,10 +1,18 @@
 import { createServer } from "node:http"
 
 import { NodeHttpServer } from "@effect/platform-node"
-import { Context, Effect, Layer, UndefinedOr } from "effect"
-import { HttpRouter, HttpServer, HttpServerResponse } from "effect/unstable/http"
-import { HttpApiBuilder, HttpApiScalar } from "effect/unstable/httpapi"
-import { OtlpLogger, OtlpSerialization, OtlpTracer } from "effect/unstable/observability"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as UndefinedOr from "effect/UndefinedOr"
+import * as HttpRouter from "effect/unstable/http/HttpRouter"
+import * as HttpServer from "effect/unstable/http/HttpServer"
+import * as HttpServerResponse from "effect/unstable/http/HttpServerResponse"
+import * as HttpApiBuilder from "effect/unstable/httpapi/HttpApiBuilder"
+import * as HttpApiScalar from "effect/unstable/httpapi/HttpApiScalar"
+import * as OtlpLogger from "effect/unstable/observability/OtlpLogger"
+import * as OtlpSerialization from "effect/unstable/observability/OtlpSerialization"
+import * as OtlpTracer from "effect/unstable/observability/OtlpTracer"
 
 import { FacilitatorApi } from "../FacilitatorApi/index.ts"
 import * as PackageJson from "../package.json" with { type: "json" }
@@ -18,7 +26,7 @@ export interface DevConfig {
   readonly otelEndpoint?: string | undefined
 }
 
-export const serve = Effect.fnUntraced(function* (config?: DevConfig) {
+export const serve = Effect.fnUntraced(function* (config: DevConfig) {
   const context = yield* HttpRouter.serve(
     Layer.mergeAll(
       HttpApiScalar.layer(FacilitatorApi, { path: "/" }),
@@ -33,7 +41,7 @@ export const serve = Effect.fnUntraced(function* (config?: DevConfig) {
         ),
       ).pipe(
         Layer.provide(
-          UndefinedOr.match(config?.otelEndpoint, {
+          UndefinedOr.match(config.otelEndpoint, {
             onUndefined: () => Layer.empty,
             onDefined: (baseUrl) => {
               const resource = {
@@ -63,8 +71,8 @@ export const serve = Effect.fnUntraced(function* (config?: DevConfig) {
   ).pipe(
     Layer.provideMerge(
       NodeHttpServer.layer(createServer, {
-        host: config?.hostname ?? "127.0.0.1",
-        port: config?.port ?? 0,
+        host: config.hostname ?? "127.0.0.1",
+        port: config.port ?? 0,
       }),
     ),
     Layer.build,

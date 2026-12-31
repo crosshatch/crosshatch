@@ -1,5 +1,12 @@
 import { BrowserStream } from "@effect/platform-browser"
-import { Exit, Schema as S, Context, Stream, Effect, Scope, Deferred, Layer } from "effect"
+import * as Context from "effect/Context"
+import * as Deferred from "effect/Deferred"
+import * as Effect from "effect/Effect"
+import * as Exit from "effect/Exit"
+import * as Layer from "effect/Layer"
+import * as S from "effect/Schema"
+import * as Scope from "effect/Scope"
+import * as Stream from "effect/Stream"
 
 import { parent } from "./Self.ts"
 
@@ -11,10 +18,10 @@ export const HostIntroduction = S.TaggedStruct("HostIntroduction", {})
 
 export const hostListener = Effect.suspend(() =>
   BrowserStream.fromEventListenerWindow("message").pipe(
-    Stream.runForEach(({ data, origin, source }) =>
+    Stream.runForEach((event) =>
       Effect.sync(() => {
-        if (S.is(RequestHostIntroduction)(data)) {
-          source?.postMessage(HostIntroduction.make({}), { targetOrigin: origin })
+        if (S.is(RequestHostIntroduction)(event.data)) {
+          event.source?.postMessage(HostIntroduction.make({}), { targetOrigin: event.origin })
         }
       }),
     ),
@@ -28,9 +35,9 @@ export const layer = Layer.effect(
     const scope = yield* Scope.make()
     yield* BrowserStream.fromEventListenerWindow("message").pipe(
       Stream.runForEach(
-        Effect.fnUntraced(function* ({ data, origin }) {
-          if (S.is(HostIntroduction)(data)) {
-            yield* Deferred.succeed(deferred, origin)
+        Effect.fnUntraced(function* (event) {
+          if (S.is(HostIntroduction)(event.data)) {
+            yield* Deferred.succeed(deferred, event.origin)
             yield* Scope.close(scope, Exit.void)
           }
         }),

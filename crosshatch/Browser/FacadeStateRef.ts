@@ -1,4 +1,11 @@
-import { Context, Deferred, Effect, flow, Layer, Semaphore, Stream, SubscriptionRef } from "effect"
+import * as Context from "effect/Context"
+import * as Deferred from "effect/Deferred"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as Semaphore from "effect/Semaphore"
+import * as Stream from "effect/Stream"
+import * as SubscriptionRef from "effect/SubscriptionRef"
 
 import { FacadeClient } from "./FacadeClient.ts"
 import type { FacadeState } from "./FacadeState.ts"

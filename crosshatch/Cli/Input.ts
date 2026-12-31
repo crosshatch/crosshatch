@@ -1,4 +1,9 @@
-import { Data, Effect, Option, Stdio, Stream, String } from "effect"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import * as Option from "effect/Option"
+import * as Stdio from "effect/Stdio"
+import * as Stream from "effect/Stream"
+import * as String from "effect/String"
 
 export class ConflictingSourcesError extends Data.TaggedError("ConflictingInputSourcesError")<{
   readonly name: string
@@ -26,7 +31,15 @@ export const stdin = Effect.gen(function* () {
   )
 })
 
-export const read = Effect.fn(function* (input: Option.Option<string>, fromStdin: boolean, name: string) {
+export const read = Effect.fn(function* ({
+  input,
+  fromStdin,
+  name,
+}: {
+  readonly input: Option.Option<string>
+  readonly fromStdin: boolean
+  readonly name: string
+}) {
   if (fromStdin && input._tag === "Some") {
     return yield* new ConflictingSourcesError({ name })
   }

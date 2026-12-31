@@ -1,4 +1,10 @@
-import { Schema as S, Context, Option, Data, Effect, flow, Struct } from "effect"
+import * as Context from "effect/Context"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Option from "effect/Option"
+import * as S from "effect/Schema"
+import * as Struct from "effect/Struct"
 
 import type { Payload } from "./Payload.ts"
 import { Required } from "./Required.ts"

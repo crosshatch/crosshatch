@@ -1,4 +1,6 @@
-import { Effect, Schema as S, SchemaTransformation } from "effect"
+import * as Effect from "effect/Effect"
+import * as S from "effect/Schema"
+import * as SchemaTransformation from "effect/SchemaTransformation"
 
 import * as CryptoKey from "./CryptoKey.ts"
 
@@ -20,5 +22,11 @@ export const Ed25519PublicKeyFromUint8Array = S.Uint8Array.pipe(
   ),
 )
 
-export const verify = (verifier: Ed25519PublicKey, signature: Uint8Array, data: Uint8Array) =>
-  Effect.promise(() => crypto.subtle.verify({ name: "Ed25519" }, verifier, signature.slice(), data.slice()))
+export const verify = (params: {
+  readonly verifier: Ed25519PublicKey
+  readonly signature: Uint8Array
+  readonly data: Uint8Array
+}) =>
+  Effect.promise(() =>
+    crypto.subtle.verify({ name: "Ed25519" }, params.verifier, params.signature.slice(), params.data.slice()),
+  )

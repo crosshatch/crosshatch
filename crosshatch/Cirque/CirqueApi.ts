@@ -1,5 +1,8 @@
-import { BigDecimal, Schema as S } from "effect"
-import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/unstable/httpapi"
+import * as BigDecimal from "effect/BigDecimal"
+import * as S from "effect/Schema"
+import * as HttpApi from "effect/unstable/httpapi/HttpApi"
+import * as HttpApiEndpoint from "effect/unstable/httpapi/HttpApiEndpoint"
+import * as HttpApiGroup from "effect/unstable/httpapi/HttpApiGroup"
 
 import { AccountId } from "../AccountId.ts"
 import { FacilitatorApiGroup } from "../FacilitatorApi/index.ts"

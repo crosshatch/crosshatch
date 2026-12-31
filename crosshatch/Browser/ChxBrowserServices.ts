@@ -1,4 +1,8 @@
-import { Stream, Effect, Layer, flow } from "effect"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as Stream from "effect/Stream"
+import * as Struct from "effect/Struct"
 
 import { Bridge, Payer } from "../index.ts"
 import { ChxStage, ChxDomain } from "../util/index.ts"
@@ -20,13 +24,13 @@ const layerBridge = Layer.effect(
       propose: Effect.fnUntraced(
         function* ({ required, trace }) {
           const propose = facade.Propose({ required, trace })
-          const { payload } = yield* propose.pipe(
+          return yield* propose.pipe(
             Effect.catchTags({
               PrerequisitesUnmetError: ({ prerequisites }) =>
                 launch(PrerequisitesWidget, { prerequisites }).pipe(Stream.runDrain, Effect.andThen(propose)),
             }),
+            Effect.map(Struct.pick(["payload"])),
           )
-          return { payload }
         },
         Effect.mapError((cause) => Bridge.ProposeError.make({ cause })),
       ),

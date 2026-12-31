@@ -1,4 +1,4 @@
-import { Schema as S } from "effect"
+import * as S from "effect/Schema"
 
 export type Prerequisite = typeof Prerequisite.Type
 export const Prerequisite = S.TaggedUnion({

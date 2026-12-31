@@ -1,4 +1,9 @@
-import { Effect, Ref, Schema as S, Context, Layer, Data } from "effect"
+import * as Context from "effect/Context"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Ref from "effect/Ref"
+import * as S from "effect/Schema"
 
 import * as CryptoKey from "./CryptoKey.ts"
 import type * as Envelope from "./Envelope.ts"
@@ -18,17 +23,20 @@ export interface Cek extends Cek_ {}
 
 export const Cek = Object.assign(Context.Service<Cek, Ref.Ref<Cek | undefined>>()("crosshatch/Crypto/Cek"), Cek_)
 
-export const value = Cek.pipe(Effect.flatMap(Ref.get))
+export const value = Cek.use(Ref.get)
 
-export const set = (value: Cek | undefined) => Cek.pipe(Effect.flatMap(Ref.set(value)))
+export const set = (value: Cek | undefined) => Cek.use(Ref.set(value))
 
 export const layer = Layer.effect(Cek, Ref.make<Cek | undefined>(undefined))
+
+export interface ExtractableConfig {
+  readonly extractable?: boolean | undefined
+}
 
 export class HydrationError extends Data.TaggedClass("HydrationError") {}
 
 export const hydrate = Effect.fnUntraced(function* (envelope: Envelope.Asymmetric) {
-  const { privateKey } = yield* X25519Pair.X25519Pair.pipe(
-    Effect.flatMap(Ref.get),
+  const { privateKey } = yield* X25519Pair.X25519Pair.use(Ref.get).pipe(
     Effect.filterOrFail(
       (v) => !!v,
       () => new HydrationError(),
@@ -39,7 +47,7 @@ export const hydrate = Effect.fnUntraced(function* (envelope: Envelope.Asymmetri
   yield* set(cek)
 })
 
-export const fromBytes = (bytes: Uint8Array, config?: { readonly extractable?: boolean | undefined }) =>
+export const fromBytes = (bytes: Uint8Array, config?: ExtractableConfig) =>
   Effect.promise(() =>
     crypto.subtle.importKey("raw", bytes.slice(), { name: AES_GCM }, config?.extractable ?? false, [
       "encrypt",
@@ -49,13 +57,10 @@ export const fromBytes = (bytes: Uint8Array, config?: { readonly extractable?: b
 
 export const toBytes = (cek: Cek) => CryptoKey.toBytes(cek)
 
-export const random = (config?: { readonly extractable?: boolean | undefined }) =>
+export const random = (config?: ExtractableConfig) =>
   Effect.sync(() => Random.bytes(32)).pipe(Effect.flatMap((v) => fromBytes(v, config)))
 
-export const fromPrf = Effect.fnUntraced(function* (
-  value: Uint8Array,
-  config?: { readonly extractable?: boolean | undefined },
-) {
+export const fromPrf = Effect.fnUntraced(function* (value: Uint8Array) {
   const baseKey = yield* Effect.promise(() =>
     crypto.subtle.importKey("raw", value.slice(), "HKDF", false, ["deriveKey"]),
   )
@@ -71,7 +76,7 @@ export const fromPrf = Effect.fnUntraced(function* (
         length: AES_KEY_BITS,
         name: AES_GCM,
       },
-      config?.extractable ?? false,
+      false,
       ["encrypt", "decrypt"],
     ),
   ).pipe(Effect.map((v) => Cek.make(v, { disableChecks: true })))
@@ -79,7 +84,7 @@ export const fromPrf = Effect.fnUntraced(function* (
 
 export const encrypt = Effect.fnUntraced(function* (cek: Cek, value: Uint8Array) {
   const iv = Random.bytes(12)
-  const cv = yield* Effect.promise(() =>
+  return yield* Effect.promise(() =>
     crypto.subtle.encrypt(
       {
         iv,
@@ -89,8 +94,7 @@ export const encrypt = Effect.fnUntraced(function* (cek: Cek, value: Uint8Array)
       cek,
       value.slice(),
     ),
-  ).pipe(Effect.map((v) => new Uint8Array(v)))
-  return { cv, iv }
+  ).pipe(Effect.map((v) => ({ cv: new Uint8Array(v), iv })))
 })
 
 export const decrypt = (cek: Cek, { cv, iv }: Envelope.Symmetric) =>

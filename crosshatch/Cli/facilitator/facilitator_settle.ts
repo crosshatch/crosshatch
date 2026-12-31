@@ -1,7 +1,13 @@
-import { Console, Data, Effect, Schema as S } from "effect"
-import { Argument, Command, Flag, Prompt } from "effect/unstable/cli"
+import * as Console from "effect/Console"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import * as S from "effect/Schema"
+import * as Argument from "effect/unstable/cli/Argument"
+import * as Command from "effect/unstable/cli/Command"
+import * as Flag from "effect/unstable/cli/Flag"
+import * as Prompt from "effect/unstable/cli/Prompt"
 
-import * as FacilitatorService from "../../Facilitator.ts"
+import * as Facilitator from "../../Facilitator.ts"
 import { SettleResponseFromJsonString } from "../../FacilitatorApi/index.ts"
 import * as Payload from "../../Payload.ts"
 import * as Input from "../Input.ts"
@@ -12,7 +18,7 @@ export class StdinConfirmationRequiredError extends Data.TaggedError("StdinConfi
   }
 }
 
-export const settle = Command.make("settle", {
+export const facilitatorSettle = Command.make("settle", {
   payload: Argument.String("payload").pipe(Argument.withDescription("Payment Payload JSON"), Argument.optional),
   stdin: Flag.Boolean("stdin").pipe(Flag.withDescription("Read Payment Payload JSON from standard input")),
   baseUrl: Flag.String("url").pipe(Flag.withDefault(undefined), Flag.withDescription("Facilitator base URL")),
@@ -27,14 +33,14 @@ export const settle = Command.make("settle", {
           yield* Console.error("Operation cancelled.")
           return
         }
-        yield* Input.read(payload, stdin, "payload").pipe(
+        yield* Input.read({ input: payload, fromStdin: stdin, name: "payload" }).pipe(
           Effect.flatMap(S.decodeEffect(Payload.PayloadFromJsonString)),
-          Effect.flatMap((payload) => FacilitatorService.settle({ payload })),
+          Effect.flatMap((payload) => Facilitator.settle({ payload })),
           Effect.flatMap(S.encodeEffect(SettleResponseFromJsonString)),
           Effect.andThen(Console.log),
         )
       },
-      (effect, { baseUrl }) => Effect.provide(effect, FacilitatorService.layer({ baseUrl })),
+      (effect, { baseUrl }) => Effect.provide(effect, Facilitator.layer({ baseUrl })),
     ),
   ),
 )

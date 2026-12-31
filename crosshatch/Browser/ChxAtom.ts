@@ -1,5 +1,9 @@
-import { Effect, Stream, Option, Match, SubscriptionRef } from "effect"
-import { Atom } from "effect/unstable/reactivity"
+import * as Effect from "effect/Effect"
+import * as Match from "effect/Match"
+import * as Option from "effect/Option"
+import * as Stream from "effect/Stream"
+import * as SubscriptionRef from "effect/SubscriptionRef"
+import * as Atom from "effect/unstable/reactivity/Atom"
 
 import * as Amount from "../Amount.ts"
 import type { Bridge } from "../index.ts"
@@ -35,7 +39,7 @@ export const propose = runtime.fn<Bridge.Proposal>()(
 
 export const open = runtime.fn<void>()(
   Effect.fnUntraced(function* (_) {
-    const { session } = yield* FacadeStateRef.pipe(Effect.flatMap(SubscriptionRef.get))
+    const { session } = yield* FacadeStateRef.use(SubscriptionRef.get)
     yield* Match.valueTags(session, {
       Challenged: ({ challengeId }) =>
         Effect.gen(function* () {

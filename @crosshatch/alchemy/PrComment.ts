@@ -1,44 +1,41 @@
-import * as GitHub from "alchemy/GitHub"
+import * as Github from "alchemy/GitHub"
 import * as Output from "alchemy/Output"
-import { Data, Effect, String } from "effect"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import * as String from "effect/String"
 
 export class NotInPrError extends Data.TaggedError("NotInPrError") {}
 
-export const PrComment =
-  (resourceId: string) =>
-  <Args extends Array<any>>(template: TemplateStringsArray, ...args: Args) =>
-    Effect.gen(function* () {
-      const env = yield* GitHub.GitHubEnv
-      if (env) {
-        const { owner, repository, pr } = env
-        if (pr) {
-          return yield* GitHub.Comment(resourceId, {
-            owner,
-            repository,
-            issueNumber: pr,
-            body: Output.interpolate(template, ...args).pipe(Output.map(String.stripMargin)),
-          })
-        }
+export const PrComment = (resourceId: string) =>
+  Effect.fn("PrComment")(function* <Args extends Array<any>>(template: TemplateStringsArray, ...args: Args) {
+    const env = yield* Github.GitHubEnv
+    if (env) {
+      const { owner, repository, pr } = env
+      if (pr) {
+        return yield* Github.Comment(resourceId, {
+          owner,
+          repository,
+          issueNumber: pr,
+          body: Output.interpolate(template, ...args).pipe(Output.map(String.stripMargin)),
+        })
       }
-      return
-    })
+    }
+    return
+  })
 
-export const PrPreviewComment = Effect.fn(function* <R = never>({
-  name,
-  url,
-}: {
+export const PrPreviewComment = Effect.fn(function* <R = never>(preview: {
   readonly name: string
   readonly url: string | undefined | Output.Output<string | undefined, R>
 }) {
-  const env = yield* GitHub.GitHubEnv
+  const env = yield* Github.GitHubEnv
   if (env) {
     const { sha } = env
     yield* PrComment("PreviewComment")`
-    | ### ${name} Preview
+    | ### ${preview.name} Preview
     |
     | commit: ${sha}
     |
-    | url: ${url}
+    | url: ${preview.url}
     `
   }
 })

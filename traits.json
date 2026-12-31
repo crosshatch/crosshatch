@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/traits/traits.schema.json",
+  "agent": "opencode",
+  "models": {
+    "decision": "openrouter/google/gemini-decision-2"
+  }
+}

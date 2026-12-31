@@ -1,5 +1,6 @@
-import { Schema as S } from "effect"
-import { Rpc, RpcGroup } from "effect/unstable/rpc"
+import * as S from "effect/Schema"
+import * as Rpc from "effect/unstable/rpc/Rpc"
+import * as RpcGroup from "effect/unstable/rpc/RpcGroup"
 
 import { Bridge, Payload } from "../index.ts"
 import { BrowserProposeError } from "./BrowserProposeError.ts"

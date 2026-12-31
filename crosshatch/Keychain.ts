@@ -1,4 +1,7 @@
-import { Context, Data, type Effect } from "effect"
+import * as Context from "effect/Context"
+import * as Data from "effect/Data"
+import type * as Effect from "effect/Effect"
+import type * as Redacted from "effect/Redacted"
 
 export type KeychainOperation = "read" | "write" | "remove"
 
@@ -15,9 +18,9 @@ export class KeychainError extends Data.TaggedError("MnemonicKeychainError")<{
 export class Keychain extends Context.Service<
   Keychain,
   {
-    readonly set: (name: string, secret: Uint8Array) => Effect.Effect<void, KeychainError>
+    readonly set: (name: string, secret: Redacted.Redacted<Uint8Array>) => Effect.Effect<void, KeychainError>
 
-    readonly get: (name: string) => Effect.Effect<Uint8Array<ArrayBuffer> | undefined, KeychainError>
+    readonly get: (name: string) => Effect.Effect<Redacted.Redacted<Uint8Array<ArrayBuffer>> | undefined, KeychainError>
 
     readonly remove: (name: string) => Effect.Effect<boolean, KeychainError>
   }

@@ -1,4 +1,12 @@
-import { DateTime, Effect, Layer, Predicate, Redacted, Schema as S, Struct, UndefinedOr } from "effect"
+import * as DateTime from "effect/DateTime"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Layer from "effect/Layer"
+import * as Predicate from "effect/Predicate"
+import * as Redacted from "effect/Redacted"
+import * as S from "effect/Schema"
+import * as Struct from "effect/Struct"
+import * as UndefinedOr from "effect/UndefinedOr"
 
 import { X25519Pair, X25519PrivateKey, X25519PublicKey } from "../Crypto/index.ts"
 import { Mnemonic, MnemonicStore, UserConfig, Keychain } from "../index.ts"
@@ -45,10 +53,19 @@ export const layer = Layer.effect(
       }) {
         yield* ensureAvailability(name)
         const { privateKey, publicKey } = yield* X25519Pair.random({ extractable: true })
-        const secret = yield* X25519PrivateKey.toPkcs8(privateKey)
-        const envelope = yield* X25519PublicKey.encrypt(publicKey, new TextEncoder().encode(Redacted.value(mnemonic)))
+        const [secret, envelope, addresses] = yield* Effect.all(
+          [
+            X25519PrivateKey.toPkcs8(privateKey).pipe(Effect.map(Redacted.make)),
+            X25519PublicKey.encrypt(
+              publicKey,
+              mnemonic.pipe(Redacted.value, (text) => new TextEncoder().encode(text)),
+            ),
+            DerivedAddresses.fromMnemonic(mnemonic),
+          ],
+          { concurrency: "unbounded" },
+        )
         const mnemonicConfig: UserConfig.MnemonicConfig = {
-          addresses: yield* DerivedAddresses.fromMnemonic(mnemonic),
+          addresses,
           envelope,
           dateAdded: yield* DateTime.now,
           ...(description && { description }),
@@ -71,7 +88,7 @@ export const layer = Layer.effect(
               onUndefined: () => new MnemonicStore.NoSuchMnemonicError({ name }),
             }),
           ),
-          Effect.flatMap(X25519PrivateKey.fromPkcs8),
+          Effect.flatMap(flow(Redacted.value, X25519PrivateKey.fromPkcs8)),
         )
         return yield* X25519PrivateKey.decrypt(privateKey, envelope).pipe(
           Effect.map((v) => Redacted.make(new TextDecoder().decode(v))),

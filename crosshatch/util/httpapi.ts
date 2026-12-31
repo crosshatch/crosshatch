@@ -1,6 +1,14 @@
-import { Effect, Layer, Path, FileSystem } from "effect"
-import { Etag, HttpPlatform, HttpRouter, HttpServerResponse } from "effect/unstable/http"
-import type { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/unstable/httpapi"
+import * as Effect from "effect/Effect"
+import * as FileSystem from "effect/FileSystem"
+import * as Layer from "effect/Layer"
+import * as Path from "effect/Path"
+import * as Etag from "effect/unstable/http/Etag"
+import * as HttpPlatform from "effect/unstable/http/HttpPlatform"
+import * as HttpRouter from "effect/unstable/http/HttpRouter"
+import * as HttpServerResponse from "effect/unstable/http/HttpServerResponse"
+import type * as HttpApi from "effect/unstable/httpapi/HttpApi"
+import type * as HttpApiEndpoint from "effect/unstable/httpapi/HttpApiEndpoint"
+import type * as HttpApiGroup from "effect/unstable/httpapi/HttpApiGroup"
 
 import { ChxDomain } from "./ChxDomain.ts"
 
@@ -16,19 +24,21 @@ export const handler = <
   EndpointIdentifier extends HttpApiEndpoint.Identifier<EndpointsOf<Api, GroupIdentifier>>,
   R,
 >(
-  _api: Api,
-  _group: GroupIdentifier,
-  _endpoint: EndpointIdentifier,
-  f: HttpApiEndpoint.HandlerWithIdentifier<EndpointsOf<Api, GroupIdentifier>, EndpointIdentifier, never, R>,
-) => f
+  _target: {
+    readonly api: Api
+    readonly group: GroupIdentifier
+    readonly endpoint: EndpointIdentifier
+  },
+  handle: HttpApiEndpoint.HandlerWithIdentifier<EndpointsOf<Api, GroupIdentifier>, EndpointIdentifier, never, R>,
+) => handle
 
 export const layerApiCommon = Layer.mergeAll(
   ChxDomain.pipe(
-    Effect.map(({ url }) =>
+    Effect.map((domain) =>
       HttpRouter.cors({
         allowedHeaders: ["*"],
         allowedMethods: ["*"],
-        allowedOrigins: [url],
+        allowedOrigins: [domain.url],
       }),
     ),
     Layer.unwrap,

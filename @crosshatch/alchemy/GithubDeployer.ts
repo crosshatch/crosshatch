@@ -1,6 +1,7 @@
 import * as Cloudflare from "alchemy/Cloudflare"
-import * as GitHub from "alchemy/GitHub"
-import { Effect, Config } from "effect"
+import * as Github from "alchemy/GitHub"
+import * as Config from "effect/Config"
+import * as Effect from "effect/Effect"
 
 export const GithubDeployer = Effect.fn(function* ({
   owner,
@@ -28,13 +29,13 @@ export const GithubDeployer = Effect.fn(function* ({
       },
     ],
   })
-  yield* GitHub.Variable("CloudflareAccountId", {
+  yield* Github.Variable("CloudflareAccountId", {
     owner,
     repository,
     name: "CLOUDFLARE_ACCOUNT_ID",
     value: accountId,
   })
-  yield* GitHub.Secret("CloudflareApiToken", {
+  yield* Github.Secret("CloudflareApiToken", {
     owner,
     repository,
     name: "CLOUDFLARE_API_TOKEN",

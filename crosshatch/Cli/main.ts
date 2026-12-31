@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 
 import { NodeRuntime, NodeServices, NodeHttpClient } from "@effect/platform-node"
-import { Effect, Layer } from "effect"
-import { Command } from "effect/unstable/cli"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Command from "effect/unstable/cli/Command"
 
 import * as ChxNodeServices from "../ChxNodeServices/index.ts"
 import { CirqueClient } from "../Cirque/index.ts"

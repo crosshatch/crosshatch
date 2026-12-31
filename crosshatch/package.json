@@ -28,9 +28,9 @@
     "./Eip155": "./Eip155/index.ts",
     "./FacilitatorApi": "./FacilitatorApi/index.ts",
     "./Known": "./Known/index.ts",
-    "./package.json": "./package.json",
     "./Solana": "./Solana/index.ts",
     "./Unified": "./Unified/index.ts",
+    "./package.json": "./package.json",
     "./util": "./util/index.ts",
     "./widget": "./widget/index.ts"
   },
@@ -48,9 +48,9 @@
       "./Eip155": "./dist/Eip155/index.js",
       "./FacilitatorApi": "./dist/FacilitatorApi/index.js",
       "./Known": "./dist/Known/index.js",
-      "./package.json": "./package.json",
       "./Solana": "./dist/Solana/index.js",
       "./Unified": "./dist/Unified/index.js",
+      "./package.json": "./package.json",
       "./util": "./dist/util/index.js",
       "./widget": "./dist/widget/index.js"
     }

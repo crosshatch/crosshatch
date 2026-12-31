@@ -83,4 +83,4 @@ type ChxEvent =
 `CreateTrace` is emitted when `Bridge.traced` starts a trace and the bridge
 supports trace creation. `Propose` is emitted for each payment proposal. After
 approving and signing the proposal, call `crosshatch_SendPayment` with
-`{ payload, traceId }`; `traceId` is optional.
+`{ payload }`.

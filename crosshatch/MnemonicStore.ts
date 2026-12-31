@@ -1,4 +1,8 @@
-import { Context, Effect, Data, flow, Layer } from "effect"
+import * as Context from "effect/Context"
+import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
+import { flow } from "effect/Function"
+import * as Layer from "effect/Layer"
 
 import * as Mnemonic from "./Mnemonic.ts"
 import type { MnemonicConfig } from "./UserConfig.ts"

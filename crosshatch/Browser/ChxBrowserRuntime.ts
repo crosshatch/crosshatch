@@ -1,4 +1,5 @@
-import { ManagedRuntime, Layer } from "effect"
+import * as Layer from "effect/Layer"
+import * as ManagedRuntime from "effect/ManagedRuntime"
 
 import * as ChxBrowserServices from "./ChxBrowserServices.ts"
 

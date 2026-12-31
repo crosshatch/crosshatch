@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, Encoding } from "effect"
+import * as Effect from "effect/Effect"
+import * as Encoding from "effect/Encoding"
 
 import * as Slip10 from "./Slip10.ts"
 

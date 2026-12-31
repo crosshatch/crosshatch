@@ -1,4 +1,7 @@
-import { Effect, Schema as S, Context, type Ref } from "effect"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import type * as Ref from "effect/Ref"
+import * as S from "effect/Schema"
 
 import { X25519PrivateKey } from "./X25519PrivateKey.ts"
 import { X25519PublicKey } from "./X25519PublicKey.ts"
@@ -18,11 +21,11 @@ export interface X25519Pair extends X25519Pair_ {}
 
 export const X25519Pair = Object.assign(Context.Service<X25519Pair, Ref.Ref<X25519Pair | undefined>>()(Id), X25519Pair_)
 
-export const fromNative = ({ privateKey, publicKey }: CryptoKeyPair) =>
+export const fromNative = (pair: CryptoKeyPair) =>
   X25519Pair.make(
     {
-      privateKey: X25519PrivateKey.make(privateKey, { disableChecks: true }),
-      publicKey: X25519PublicKey.make(publicKey, { disableChecks: true }),
+      privateKey: X25519PrivateKey.make(pair.privateKey, { disableChecks: true }),
+      publicKey: X25519PublicKey.make(pair.publicKey, { disableChecks: true }),
     },
     { disableChecks: true },
   )

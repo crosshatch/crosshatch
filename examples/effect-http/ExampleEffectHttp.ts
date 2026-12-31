@@ -2,25 +2,28 @@ import * as Cloudflare from "alchemy/Cloudflare"
 import { Required, Requirements, Payload, Facilitator, ChxHttp, PaymentId } from "crosshatch"
 import { Eip155Address } from "crosshatch/Eip155"
 import * as Known from "crosshatch/Known"
-import { Layer, Effect, Config } from "effect"
-import { HttpRouter, HttpServerResponse } from "effect/unstable/http"
+import * as Config from "effect/Config"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as HttpRouter from "effect/unstable/http/HttpRouter"
+import * as HttpServerResponse from "effect/unstable/http/HttpServerResponse"
 
 export default class ExampleEffectHttp extends Cloudflare.Worker<ExampleEffectHttp>()(
   "ExampleEffectHttp",
   {
-    main: import.meta.url,
-    domain: "example-effect-http.crosshatch.dev",
-    observability: { enabled: true },
-    placement: { mode: "smart" },
     compatibility: {
       date: "2026-02-05",
-      flags: ["nodejs_compat", "global_fetch_strictly_public"],
+      flags: ["global_fetch_strictly_public", "nodejs_compat"],
     },
     dev: {
       host: "127.0.0.1",
       port: 4385,
       strictPort: true,
     },
+    domain: "example-effect-http.crosshatch.dev",
+    main: import.meta.url,
+    observability: { enabled: true },
+    placement: { mode: "smart" },
   },
   Effect.gen(function* () {
     const recipient = yield* Config.schema(Eip155Address.Eip155Address, "EIP155_ADDRESS")
@@ -44,8 +47,8 @@ export default class ExampleEffectHttp extends Cloudflare.Worker<ExampleEffectHt
           |
           `.pipe(
             Required.extend(PaymentId.FromMerchant, {
-              required: true,
               id: PaymentId.random(),
+              required: true,
             }),
             Required.accept(accepted),
           )

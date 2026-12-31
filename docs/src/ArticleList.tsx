@@ -1,4 +1,4 @@
-import { Record } from "effect"
+import * as Record from "effect/Record"
 import { Card, Cards } from "vocs"
 
 type ArticleModule = {
